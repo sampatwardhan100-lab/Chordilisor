@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#FFFFFF">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Chordilisor">
-  <title>Chordilisor - Precision Chord Analyser v1.6.0</title>
+  <title>Chordilisor - Precision Chord Analyser v1.7.0</title>
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -335,6 +335,38 @@
         <button data-close="settings-modal" class="w-11 h-11 flex items-center justify-center text-2xl leading-none" style="color: var(--text-muted);" aria-label="Close settings">&times;</button>
       </div>
 
+      <!-- Account & Sync -->
+      <div id="account-section" class="rounded-2xl border p-3 flex flex-col gap-2" style="border-color: var(--border); background: var(--pill-bg);">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold" style="color: var(--text-main);">☁️ Account & Sync</span>
+          <span id="sync-status" class="text-[10px] font-semibold text-right" style="color: var(--text-muted);">Connecting…</span>
+        </div>
+
+        <div id="account-signed-out" class="flex flex-col gap-2">
+          <p class="text-[11px]" style="color: var(--text-muted);">Sign in to sync favourites, recent chords, sounds and display settings across your iPhone, iPad and Mac.</p>
+          <button id="google-signin-btn" class="w-full py-2.5 rounded-full border text-xs font-semibold flex items-center justify-center gap-2" style="border-color: var(--border); color: var(--text-main); background: var(--card-bg);">
+            <svg width="14" height="14" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>
+            Continue with Google
+          </button>
+          <div class="flex items-center gap-2 text-[10px]" style="color: var(--text-muted);"><span class="flex-1 border-t" style="border-color: var(--border);"></span>or use email<span class="flex-1 border-t" style="border-color: var(--border);"></span></div>
+          <input id="auth-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="Email" class="w-full p-2.5 rounded-xl border text-[16px] bg-transparent focus:outline-none" style="border-color: var(--border); color: var(--text-main);" />
+          <input id="auth-password" type="password" autocomplete="current-password" placeholder="Password (6+ characters)" class="w-full p-2.5 rounded-xl border text-[16px] bg-transparent focus:outline-none" style="border-color: var(--border); color: var(--text-main);" />
+          <div class="grid grid-cols-2 gap-2">
+            <button id="email-signin-btn" class="py-2.5 rounded-full text-white text-xs font-semibold" style="background-color: var(--accent);">Sign in</button>
+            <button id="email-signup-btn" class="py-2.5 rounded-full border text-xs font-semibold" style="border-color: var(--accent); color: var(--accent);">Create account</button>
+          </div>
+          <button id="forgot-password-btn" class="text-[11px] underline self-center" style="color: var(--text-muted);">Forgot password?</button>
+        </div>
+
+        <div id="account-signed-in" class="hidden flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div id="account-email" class="text-xs font-semibold truncate" style="color: var(--text-main);"></div>
+            <div class="text-[10px]" style="color: var(--text-muted);">Favourites, recent chords & settings sync automatically</div>
+          </div>
+          <button id="signout-btn" class="px-3 py-1.5 rounded-full border text-[11px] font-semibold shrink-0" style="border-color: var(--border); color: var(--text-main);">Sign out</button>
+        </div>
+      </div>
+
       <div>
         <div class="flex justify-between items-center mb-1">
           <label for="visible-frets-range" class="text-xs font-semibold" style="color: var(--text-main);">Visible Frets</label>
@@ -463,14 +495,14 @@
       <div class="border-t pt-3 flex flex-col gap-1 text-xs" style="border-color: var(--border);">
         <div class="flex items-center justify-between">
           <span class="font-serif font-bold text-sm" style="color: var(--text-main);">About Chordilisor</span>
-          <span class="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold border" style="border-color: var(--accent); color: var(--accent);">v1.6.0</span>
+          <span class="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold border" style="border-color: var(--accent); color: var(--accent);">v1.7.0</span>
         </div>
         <p class="text-[11px]" style="color: var(--text-muted);">
           Precision chord analyser with physically-modelled guitar sounds (Karplus-Strong), playable-voicing search and a CAGED fretboard explorer.
         </p>
         <div class="flex items-center justify-between text-[10px] mt-1" style="color: var(--text-muted);">
-          <span>Engine: Core Theory v1.6.0</span>
-          <span>Settings saved on this device</span>
+          <span>Engine: Core Theory v1.7.0</span>
+          <span id="about-sync-lbl">Settings saved on this device</span>
         </div>
       </div>
 
@@ -712,7 +744,7 @@
   /* ------------------------------------------------------------------
      1. NOTE NAMES & SPELLING
      ------------------------------------------------------------------ */
-  const APP_VERSION = '1.6.0';
+  const APP_VERSION = '1.7.0';
   const STORAGE_KEY = 'chordilisor.state.v1';
 
   const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -946,16 +978,26 @@
   function saveState() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(flushSave, 150);
+    if (!applyingRemote && window.ChordCloud) window.ChordCloud.localChanged();
   }
   window.addEventListener('pagehide', () => { if (saveTimer) flushSave(); });
 
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const data = JSON.parse(raw);
-      PERSIST_KEYS.forEach(k => { if (data[k] !== undefined) AppState[k] = data[k]; });
+      if (raw) {
+        const data = JSON.parse(raw);
+        PERSIST_KEYS.forEach(k => { if (data[k] !== undefined) AppState[k] = data[k]; });
+      }
     } catch (e) { /* ignore corrupt or blocked storage */ }
+    sanitizeState();
+  }
+
+  function sanitizeState() {
+    if (!THEMES.includes(AppState.theme)) AppState.theme = 'white';
+    if (!['auto', 'sharps', 'flats'].includes(AppState.spellingPref)) AppState.spellingPref = 'auto';
+    if (!['common', 'caged'].includes(AppState.positionOrder)) AppState.positionOrder = 'common';
+    ['diagramNotes', 'lefty', 'useSolfege', 'wakeLockActive'].forEach(k => { AppState[k] = !!AppState[k]; });
     if (!INSTRUMENT_TUNINGS[AppState.tuning]) AppState.tuning = 'standard';
     const n = INSTRUMENT_TUNINGS[AppState.tuning].midis.length;
     if (!Array.isArray(AppState.frets) || AppState.frets.length !== n) AppState.frets = new Array(n).fill(-1);
@@ -969,7 +1011,74 @@
     if (!SOUND_PRESETS[AppState.sound]) AppState.sound = 'auto';
     if (!['strum', 'strumUp', 'block', 'arp'].includes(AppState.playbackStyle)) AppState.playbackStyle = 'strum';
     AppState.reverb = Math.max(0, Math.min(100, AppState.reverb | 0));
+    AppState.favorites = AppState.favorites.filter(f => Array.isArray(f.frets)).slice(0, 200);
+    AppState.history = AppState.history.filter(f => Array.isArray(f.frets)).slice(0, 10);
   }
+
+  /* ------------------------------------------------------------------
+     3b. CLOUD SYNC BRIDGE (used by the Firebase module at the end of the page)
+     Synced: favourites, recent chords, sound and display preferences.
+     Kept per device: tuning, capo, volume, visible frets and the current fretboard.
+     ------------------------------------------------------------------ */
+  const THEMES = ['white', 'black', 'softBlue', 'sage', 'sand'];
+  const SYNC_SETTING_KEYS = ['theme', 'sound', 'playbackStyle', 'reverb', 'diagramNotes', 'lefty', 'spellingPref', 'useSolfege', 'wakeLockActive', 'positionOrder'];
+  let applyingRemote = false;
+  let resolveSyncReady;
+
+  const entryKey = e => `${e.name}|${e.tuning}|${(e.frets || []).join(',')}`;
+  const cleanEntry = e => (e && typeof e.name === 'string' && Array.isArray(e.frets))
+    ? { name: e.name.slice(0, 40), frets: e.frets.map(f => Math.max(-1, Math.min(24, f | 0))), tuning: INSTRUMENT_TUNINGS[e.tuning] ? e.tuning : 'standard', capo: Math.max(0, Math.min(9, e.capo | 0)), t: +e.t || 0 }
+    : null;
+
+  window.ChordSync = {
+    version: APP_VERSION,
+    ready: new Promise(r => { resolveSyncReady = r; }),
+
+    collect() {
+      const settings = {};
+      SYNC_SETTING_KEYS.forEach(k => { settings[k] = AppState[k]; });
+      return {
+        favorites: AppState.favorites.map(cleanEntry).filter(Boolean),
+        history: AppState.history.map(cleanEntry).filter(Boolean),
+        settings
+      };
+    },
+
+    /** merge=true on first sign-in (combine this device with the cloud); false for live updates from another device */
+    apply(data, { merge = false } = {}) {
+      if (!data) return;
+      applyingRemote = true;
+      try {
+        const s = data.settings || {};
+        SYNC_SETTING_KEYS.forEach(k => { if (s[k] !== undefined) AppState[k] = s[k]; });
+        const favIn = (Array.isArray(data.favorites) ? data.favorites : []).map(cleanEntry).filter(Boolean);
+        const histIn = (Array.isArray(data.history) ? data.history : []).map(cleanEntry).filter(Boolean);
+        if (merge) {
+          const fav = new Map();
+          favIn.concat(AppState.favorites.map(cleanEntry).filter(Boolean)).forEach(e => { if (!fav.has(entryKey(e))) fav.set(entryKey(e), e); });
+          AppState.favorites = Array.from(fav.values());
+          const hist = new Map();
+          histIn.concat(AppState.history.map(cleanEntry).filter(Boolean)).forEach(e => {
+            const k = `${e.name}|${e.tuning}`;
+            if (!hist.has(k) || hist.get(k).t < e.t) hist.set(k, e);
+          });
+          AppState.history = Array.from(hist.values()).sort((a, b) => b.t - a.t).slice(0, 10);
+        } else {
+          AppState.favorites = favIn;
+          AppState.history = histIn;
+        }
+        sanitizeState();
+        syncControls();
+        analyzeAndRender();
+        flushSave();
+      } finally {
+        applyingRemote = false;
+      }
+    },
+
+    toast: msg => showToast(msg),
+    closeSettings: () => closeModal('settings-modal')
+  };
 
   /* ------------------------------------------------------------------
      4. PARSING
@@ -1640,7 +1749,7 @@
   }
 
   function addHistory(name) {
-    const entry = { name, frets: AppState.frets.slice(), tuning: AppState.tuning, capo: AppState.capo };
+    const entry = { name, frets: AppState.frets.slice(), tuning: AppState.tuning, capo: AppState.capo, t: Date.now() };
     AppState.history = AppState.history.filter(h => !(h.name === name && h.tuning === entry.tuning));
     AppState.history.unshift(entry);
     if (AppState.history.length > 10) AppState.history.length = 10;
@@ -2816,7 +2925,7 @@
         showToast(`${displayChordName(r)} is already saved`);
         return;
       }
-      AppState.favorites.push({ name: r.canonicalName, frets: AppState.frets.slice(), tuning: AppState.tuning, capo: AppState.capo });
+      AppState.favorites.push({ name: r.canonicalName, frets: AppState.frets.slice(), tuning: AppState.tuning, capo: AppState.capo, t: Date.now() });
       renderSettingsLists();
       saveState();
       showToast(`Saved ${displayChordName(r)} to favorites`);
@@ -2920,7 +3029,209 @@
 
     $('clear-favs-btn').addEventListener('click', () => { AppState.favorites = []; renderSettingsLists(); saveState(); showToast('Favorites cleared'); });
     $('clear-history-btn').addEventListener('click', () => { AppState.history = []; renderSettingsLists(); saveState(); showToast('History cleared'); });
+
+    resolveSyncReady();
+    // If the Firebase module cannot load (offline, blocked), say so instead of "Connecting…" forever
+    setTimeout(() => { if (!window.ChordCloud) $('sync-status').textContent = 'Sync unavailable (offline?)'; }, 12000);
   });
+  </script>
+
+  <!-- ==========================================================================
+       FIREBASE: ACCOUNT & CLOUD SYNC (Auth + Firestore, document users/{uid})
+       ========================================================================== -->
+  <script type="module">
+    const FB = 'https://www.gstatic.com/firebasejs/13.3.0/';
+    const firebaseConfig = {
+      apiKey: "AIzaSyCpJjYfnBAIK-h9TslnMa-5nsOt_f_w578",
+      authDomain: "chordilisor.firebaseapp.com",
+      projectId: "chordilisor",
+      storageBucket: "chordilisor.firebasestorage.app",
+      messagingSenderId: "461337650182",
+      appId: "1:461337650182:web:93bca1cabc449e3e724f87"
+    };
+
+    const $ = id => document.getElementById(id);
+    const setStatus = t => { const el = $('sync-status'); if (el) el.textContent = t; };
+    const toast = m => window.ChordSync && window.ChordSync.toast(m);
+
+    function friendly(e) {
+      const code = (e && e.code) || '';
+      const map = {
+        'auth/invalid-credential': 'Email or password is incorrect',
+        'auth/wrong-password': 'Email or password is incorrect',
+        'auth/user-not-found': 'No account with that email – tap Create account',
+        'auth/invalid-email': 'That email address looks wrong',
+        'auth/email-already-in-use': 'That email already has an account – tap Sign in',
+        'auth/weak-password': 'Password needs at least 6 characters',
+        'auth/missing-password': 'Enter your password',
+        'auth/too-many-requests': 'Too many attempts – try again in a few minutes',
+        'auth/network-request-failed': 'No internet connection',
+        'auth/unauthorized-domain': 'This website is not yet authorised in Firebase (Authentication → Settings → Authorized domains)',
+        'auth/operation-not-allowed': 'This sign-in method is not switched on in Firebase yet',
+        'auth/popup-blocked': 'Pop-up was blocked – allow pop-ups or use email sign-in',
+        'auth/operation-not-supported-in-this-environment': 'Google sign-in is not supported here – use email sign-in',
+        'permission-denied': 'Sync blocked – publish the Firestore rules',
+        'unavailable': 'Offline – will sync when back online',
+        'failed-precondition': 'Firestore database not set up yet',
+        'not-found': 'Firestore database not set up yet'
+      };
+      return map[code] || (e && e.message ? e.message.replace(/^Firebase:\s*/, '') : 'Something went wrong');
+    }
+
+    async function main() {
+      let fb;
+      try {
+        const [appM, authM, fsM] = await Promise.all([
+          import(FB + 'firebase-app.js'), import(FB + 'firebase-auth.js'), import(FB + 'firebase-firestore.js')
+        ]);
+        fb = Object.assign({}, appM, authM, fsM);
+      } catch (e) {
+        setStatus('Sync unavailable (offline?)');
+        return;
+      }
+
+      const app = fb.initializeApp(firebaseConfig);
+      const auth = fb.getAuth(app);
+      let db;
+      try {
+        db = fb.initializeFirestore(app, { localCache: fb.persistentLocalCache({ tabManager: fb.persistentMultipleTabManager() }) });
+      } catch (e) {
+        db = fb.getFirestore(app);
+      }
+
+      await window.ChordSync.ready;
+
+      let deviceId;
+      try {
+        deviceId = localStorage.getItem('chordilisor.device');
+        if (!deviceId) { deviceId = Math.random().toString(36).slice(2, 10); localStorage.setItem('chordilisor.device', deviceId); }
+      } catch (e) { deviceId = Math.random().toString(36).slice(2, 10); }
+
+      let user = null, unsub = null, ready = false, lastPushed = '', pushTimer = null, starting = false;
+
+      async function push() {
+        if (!user || !ready) return;
+        const data = window.ChordSync.collect();
+        const json = JSON.stringify(data);
+        if (json === lastPushed) return;
+        lastPushed = json;
+        setStatus(navigator.onLine ? 'Saving…' : 'Offline – will sync later');
+        try {
+          await fb.setDoc(fb.doc(db, 'users', user.uid), Object.assign({}, data, {
+            device: deviceId, app: 'Chordilisor', appVersion: window.ChordSync.version, updatedAt: fb.serverTimestamp()
+          }));
+          setStatus('Synced ✓');
+        } catch (e) {
+          lastPushed = '';
+          setStatus(friendly(e));
+        }
+      }
+
+      window.ChordCloud = {
+        localChanged() {
+          if (!user || !ready) return;
+          clearTimeout(pushTimer);
+          pushTimer = setTimeout(push, 1500);
+        }
+      };
+
+      async function startSync(u) {
+        if (starting) return;
+        starting = true;
+        setStatus('Syncing…');
+        try {
+          const ref = fb.doc(db, 'users', u.uid);
+          const snap = await fb.getDoc(ref);
+          if (user !== u) return;
+          if (snap.exists()) window.ChordSync.apply(snap.data(), { merge: true });
+          ready = true;
+          lastPushed = '';
+          await push();
+          if (unsub) unsub();
+          unsub = fb.onSnapshot(ref, s => {
+            if (!s.exists() || s.metadata.hasPendingWrites) return;
+            const d = s.data();
+            if (d.device === deviceId) return;
+            window.ChordSync.apply(d, { merge: false });
+            lastPushed = JSON.stringify(window.ChordSync.collect());
+            setStatus('Synced ✓');
+          }, e => setStatus(friendly(e)));
+        } catch (e) {
+          setStatus(friendly(e)); // stays not-ready so a failed read can never overwrite the cloud copy
+        } finally {
+          starting = false;
+        }
+      }
+
+      window.addEventListener('online', () => { if (user && !ready) startSync(user); });
+
+      function renderAccount() {
+        $('account-signed-out').classList.toggle('hidden', !!user);
+        $('account-signed-in').classList.toggle('hidden', !user);
+        $('account-email').textContent = user ? (user.email || user.displayName || 'Signed in') : '';
+        const about = $('about-sync-lbl');
+        if (about) about.textContent = user ? 'Synced with your account' : 'Settings saved on this device';
+      }
+
+      fb.onAuthStateChanged(auth, u => {
+        user = u;
+        ready = false;
+        if (unsub) { unsub(); unsub = null; }
+        renderAccount();
+        if (u) startSync(u);
+        else setStatus('Not signed in');
+      });
+
+      const creds = () => [$('auth-email').value.trim(), $('auth-password').value];
+      const busy = (on) => ['google-signin-btn', 'email-signin-btn', 'email-signup-btn'].forEach(id => { $(id).disabled = on; $(id).style.opacity = on ? '0.5' : '1'; });
+      const afterSignIn = (u) => { $('auth-password').value = ''; toast(`Signed in as ${u.email || u.displayName}`); };
+
+      $('google-signin-btn').addEventListener('click', async () => {
+        busy(true);
+        try {
+          const res = await fb.signInWithPopup(auth, new fb.GoogleAuthProvider());
+          afterSignIn(res.user);
+        } catch (e) {
+          if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') toast(friendly(e));
+        } finally { busy(false); }
+      });
+
+      $('email-signin-btn').addEventListener('click', async () => {
+        const [email, pw] = creds();
+        if (!email || !pw) { toast('Enter your email and password'); return; }
+        busy(true);
+        try { afterSignIn((await fb.signInWithEmailAndPassword(auth, email, pw)).user); }
+        catch (e) { toast(friendly(e)); }
+        finally { busy(false); }
+      });
+
+      $('email-signup-btn').addEventListener('click', async () => {
+        const [email, pw] = creds();
+        if (!email || !pw) { toast('Enter an email and a password to create your account'); return; }
+        busy(true);
+        try { afterSignIn((await fb.createUserWithEmailAndPassword(auth, email, pw)).user); }
+        catch (e) { toast(friendly(e)); }
+        finally { busy(false); }
+      });
+
+      $('auth-password').addEventListener('keydown', e => { if (e.key === 'Enter') $('email-signin-btn').click(); });
+
+      $('forgot-password-btn').addEventListener('click', async () => {
+        const [email] = creds();
+        if (!email) { toast('Type your email first, then tap Forgot password'); return; }
+        try { await fb.sendPasswordResetEmail(auth, email); toast(`Reset link sent to ${email}`); }
+        catch (e) { toast(friendly(e)); }
+      });
+
+      $('signout-btn').addEventListener('click', async () => {
+        clearTimeout(pushTimer);
+        await push();
+        await fb.signOut(auth);
+        toast('Signed out – your chords stay on this device');
+      });
+    }
+
+    main();
   </script>
 </body>
 </html>

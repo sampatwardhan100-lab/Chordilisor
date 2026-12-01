@@ -1,32 +1,55 @@
-# Chordilisor
+# 🎸 Chordilisor
 
-Precision chord analyser for guitar, ukulele, bass and mandolin, in a single HTML file.
+**A precision chord analyser for guitar, ukulele, bass and mandolin.** Tap notes on a fretboard, type a chord or play it on a piano, and Chordilisor names it, spells the formula and shows every playable way to finger it.
 
-**Live app:** https://sampatwardhan100-lab.github.io/Chordilisor/
+### ▶️ [Open Chordilisor](https://sampatwardhan100-lab.github.io/Chordilisor/)
 
-## Features
-- Tap notes on the fretboard, type a chord (`Am7`, `D/F#`, `C6/9`, `F♯m7♭5`) or a note list (`C E G`), or use the 2-octave piano
-- Chord name, formula with correctly spelled degrees, slash chords and alternate names
-- Playable voicing search (up to fret 15, barre-aware fingering), ordered by most common or by CAGED position
-- CAGED explorer, chord library, transpose, capo helper, substitutions and compatible scales
-- 11 modelled guitar sounds (Karplus-Strong synthesis), 4 strum styles and room reverb
-- Themes, left-handed mode, Solfège, favourites and history saved on the device
-- Optional account (Google or email) that syncs favourites, recent chords and sound/display settings across devices (Firebase)
-- Export diagram as PNG or the chord as a MIDI file; share links open the exact voicing
+![Version](https://img.shields.io/badge/version-1.7.0-2C5A7D) ![Platform](https://img.shields.io/badge/works%20on-iPhone%20·%20iPad%20·%20Mac%20·%20Android-5E758C) ![Single file](https://img.shields.io/badge/single%20file-HTML-E67E43)
 
-## Run it
-Open `index.html` in any modern browser. It currently loads Tailwind CSS and Google Fonts from the internet.
+---
+
+## What it does
+
+| | |
+|---|---|
+| 🔍 **Analyse** | Tap the fretboard, type `Am7`, `D/F#`, `C6/9`, `F♯m7♭5` or a note list like `C E G`, or use the 2-octave piano |
+| 🧮 **Explain** | Chord name, formula with correctly spelled degrees, slash chords and alternate names (tap one to use it) |
+| 🖐️ **Voicings** | Searches every playable shape up to fret 15 with barre-aware fingering, ordered by most common or by CAGED position |
+| 🧭 **Theory tools** | CAGED explorer, chord library, transpose, capo helper, substitutions and compatible scales |
+| 🔊 **Sound** | 11 modelled guitar sounds (acoustic, 12-string, nylon, jazz, clean, crunch, high gain, palm mute, ukulele, mandolin, bass), 4 strum styles and room reverb |
+| ☁️ **Sync** | Optional Google or email account syncs favourites, recent chords and settings across devices |
+| 📤 **Share** | Share links open the exact voicing; export the diagram as PNG or the chord as a MIDI file |
+| 🎨 **Make it yours** | 5 themes, left-handed mode, Solfège names, adjustable visible frets, screen keep-awake |
+
+## Use it on your phone
+
+- **iPhone / iPad:** open the link in Safari → Share → **Add to Home Screen**.
+- **Android:** open the link in Chrome → ⋮ menu → **Add to Home screen**.
+- If you hear no sound on iPhone, check the silent switch is off.
+
+The app currently needs an internet connection to load its styles and fonts.
 
 ## Firebase setup (project `chordilisor`)
+
 1. **Authentication → Sign-in method:** enable *Email/Password* and *Google*.
 2. **Authentication → Settings → Authorized domains:** add `sampatwardhan100-lab.github.io`.
 3. **Firestore Database:** create a database (production mode).
-4. **Firestore → Rules:** paste the contents of `firestore.rules` and publish.
+4. **Firestore → Rules:** paste the contents of [`firestore.rules`](firestore.rules) and publish.
 
-Synced: favourites, recent chords, sound, strum style, reverb, theme and diagram/display options.
-Kept per device: tuning, capo, volume, visible frets and the current fretboard.
+**Synced:** favourites, recent chords, sound, strum style, reverb, theme and diagram/display options.
+**Kept per device:** tuning, capo, volume, visible frets and the current fretboard.
 
-## Versions
+## What's new
+
 - **v1.7.0** – Account & sync: Google or email sign-in, cloud sync via Firestore, works offline and catches up later
 - **v1.6.0** – 11 modelled guitar sounds, 4 strum styles, room reverb, quick sound picker
 - **v1.5.0** – Proofed rebuild: new voicing engine, piano input, persistence, share links, many fixes
+
+## Project files
+
+- `index.html` – the whole app (HTML, CSS and JavaScript in one file)
+- `firestore.rules` – Firestore security rules (each user can only access their own data)
+
+---
+
+Made by Sameer Patwardhan.

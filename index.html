@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#FFFFFF">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Chordilisor">
-  <title>Chordilisor - Precision Chord Analyser v1.7.0</title>
+  <title>Chordilisor - Precision Chord Analyser v1.8.0</title>
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -196,6 +196,26 @@
     .piano-black.on { background: var(--orange-menu); }
 
     .alt-chip { cursor: pointer; }
+
+    /* String vibration when a string is played */
+    @keyframes string-vibrate {
+      0% { transform: translateX(0); }
+      20% { transform: translateX(-1.4px); }
+      40% { transform: translateX(1.4px); }
+      60% { transform: translateX(-0.7px); }
+      80% { transform: translateX(0.7px); }
+      100% { transform: translateX(0); }
+    }
+    .str-line { transition: stroke 0.25s ease; }
+    .str-line.vibrating { animation: string-vibrate 0.32s ease-out; stroke: var(--accent); }
+    @media (prefers-reduced-motion: reduce) { .str-line.vibrating { animation: none; } }
+
+    /* Full-neck grid */
+    .neck-cell { position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; min-height: 30px; }
+    .neck-cell::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); width: var(--sw, 1.4px); background: var(--fret-wire); pointer-events: none; }
+    .neck-cell:hover { background: var(--interactive-hover); }
+    .neck-dot { position: relative; z-index: 1; width: 24px; height: 24px; border-radius: 9999px; background: var(--dot-fill); color: var(--dot-text); font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .seg-btn { transition: background-color 0.15s ease, color 0.15s ease; }
     .alt-chip:hover { text-decoration: underline; }
   </style>
 </head>
@@ -204,7 +224,8 @@
   <!-- ==========================================================================
        MAIN SCREEN VIEWPORT CONTAINER
        ========================================================================== -->
-  <main class="w-full max-w-[440px] flex flex-col justify-start gap-2 mx-auto">
+  <div class="w-full flex justify-center items-start gap-6">
+  <main class="w-full max-w-[440px] flex flex-col justify-start gap-2 mx-auto lg:mx-0 shrink-0">
 
     <!-- 1. HEADER -->
     <header class="relative w-full h-11 flex items-center justify-center shrink-0">
@@ -227,7 +248,11 @@
 
     <!-- 2. FORMULA SECTION -->
     <section class="w-full flex flex-col items-center shrink-0" aria-labelledby="formula-label">
-      <span id="formula-label" class="font-serif text-[15px] text-center mb-1 leading-none" style="color: var(--text-main);">Formula</span>
+      <div class="w-full grid grid-cols-3 items-end mb-1 px-1">
+        <span id="shape-code" class="text-[10px] font-mono truncate" style="color: var(--text-muted);" title="Fret shape, low string to high"></span>
+        <span id="formula-label" class="font-serif text-[15px] text-center leading-none" style="color: var(--text-main);">Formula</span>
+        <span id="bass-info" class="text-[10px] text-right truncate" style="color: var(--text-muted);" title="Lowest sounding note"></span>
+      </div>
       <div class="formula-fixed-box themed-card w-full rounded-[24px] p-2 flex items-center gap-1.5 overflow-x-auto thin-scroll" id="formula-container"></div>
     </section>
 
@@ -322,6 +347,53 @@
     </footer>
   </main>
 
+  <!-- WIDE-SCREEN STUDIO PANEL (laptops / iPad landscape) -->
+  <aside id="studio-panel" class="hidden lg:flex flex-col gap-3 w-[380px] shrink-0 pt-12" aria-label="Studio panel">
+    <div class="themed-card rounded-[22px] p-4 flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-serif text-[15px]" style="color: var(--text-main);">Play</h2>
+        <span class="text-[10px]" style="color: var(--text-muted);">Space bar strums</span>
+      </div>
+      <div class="grid grid-cols-4 gap-1.5 text-[11px] font-semibold">
+        <button data-play-style="strum" class="side-play-btn py-2 rounded-full text-white" style="background-color: var(--accent);">↓ Strum</button>
+        <button data-play-style="strumUp" class="side-play-btn py-2 rounded-full border" style="border-color: var(--border); color: var(--text-main);">↑ Up</button>
+        <button data-play-style="arp" class="side-play-btn py-2 rounded-full border" style="border-color: var(--border); color: var(--text-main);">Arpeggio</button>
+        <button data-play-style="block" class="side-play-btn py-2 rounded-full border" style="border-color: var(--border); color: var(--text-main);">Block</button>
+      </div>
+      <div>
+        <div class="text-[10px] uppercase tracking-wider mb-1.5" style="color: var(--text-muted);">Pluck a string</div>
+        <div id="side-pluck-row" class="grid gap-1.5"></div>
+      </div>
+    </div>
+
+    <div class="themed-card rounded-[22px] p-4 flex flex-col gap-2">
+      <h2 class="font-serif text-[15px]" style="color: var(--text-main);">Dot Labels</h2>
+      <div id="side-dot-seg" class="grid grid-cols-3 gap-1.5 text-[11px] font-semibold">
+        <button data-dot="note" class="seg-btn py-2 rounded-xl border" style="border-color: var(--border);">Notes (C E G)</button>
+        <button data-dot="finger" class="seg-btn py-2 rounded-xl border" style="border-color: var(--border);">Fingers (1 2 3)</button>
+        <button data-dot="interval" class="seg-btn py-2 rounded-xl border" style="border-color: var(--border);">Intervals (R 3 5)</button>
+      </div>
+    </div>
+
+    <div class="themed-card rounded-[22px] p-4 flex flex-col gap-2">
+      <div class="flex items-center justify-between">
+        <h2 class="font-serif text-[15px]" style="color: var(--text-main);">Quick Chords</h2>
+        <span class="text-[10px]" style="color: var(--text-muted);">One tap to load</span>
+      </div>
+      <div id="side-root-chips" class="flex flex-wrap gap-1"></div>
+      <div id="side-quality-chips" class="flex flex-wrap gap-1"></div>
+    </div>
+
+    <div class="themed-card rounded-[22px] p-4 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <h2 class="font-serif text-[15px]" style="color: var(--text-main);">Full Neck</h2>
+        <p id="side-neck-info" class="text-[11px] truncate" style="color: var(--text-muted);">See and edit all 15 frets</p>
+      </div>
+      <button id="side-neck-btn" class="px-3 py-2 rounded-full text-white text-xs font-semibold shrink-0" style="background-color: var(--accent);">Open neck</button>
+    </div>
+  </aside>
+  </div>
+
   <!-- ==========================================================================
        MODAL: SETTINGS
        ========================================================================== -->
@@ -380,9 +452,13 @@
       </div>
 
       <div class="grid grid-cols-2 gap-2 text-xs">
-        <label class="flex items-center gap-2 cursor-pointer p-2.5 rounded-xl border" style="border-color: var(--border);">
-          <input type="checkbox" id="diagram-style-toggle" class="accent-[var(--accent)]" checked />
-          <span style="color: var(--text-main);">Notes in Dots</span>
+        <label class="flex items-center gap-2 p-2 rounded-xl border" style="border-color: var(--border);">
+          <span class="shrink-0" style="color: var(--text-main);">Dots</span>
+          <select id="dot-label-select" class="flex-1 min-w-0 bg-transparent text-xs focus:outline-none" style="color: var(--text-main);">
+            <option value="note">Notes</option>
+            <option value="finger">Fingers</option>
+            <option value="interval">Intervals</option>
+          </select>
         </label>
         <label class="flex items-center gap-2 cursor-pointer p-2.5 rounded-xl border" style="border-color: var(--border);">
           <input type="checkbox" id="lefty-toggle" class="accent-[var(--accent)]" />
@@ -495,13 +571,13 @@
       <div class="border-t pt-3 flex flex-col gap-1 text-xs" style="border-color: var(--border);">
         <div class="flex items-center justify-between">
           <span class="font-serif font-bold text-sm" style="color: var(--text-main);">About Chordilisor</span>
-          <span class="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold border" style="border-color: var(--accent); color: var(--accent);">v1.7.0</span>
+          <span class="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold border" style="border-color: var(--accent); color: var(--accent);">v1.8.0</span>
         </div>
         <p class="text-[11px]" style="color: var(--text-muted);">
           Precision chord analyser with physically-modelled guitar sounds (Karplus-Strong), playable-voicing search and a CAGED fretboard explorer.
         </p>
         <div class="flex items-center justify-between text-[10px] mt-1" style="color: var(--text-muted);">
-          <span>Engine: Core Theory v1.7.0</span>
+          <span>Engine: Core Theory v1.8.0</span>
           <span id="about-sync-lbl">Settings saved on this device</span>
         </div>
       </div>
@@ -630,7 +706,11 @@
 
       <div class="border-t pt-3" style="border-color: var(--border);">
         <h4 class="text-xs font-bold uppercase tracking-wider mb-2" style="color: var(--text-muted);">Export Voicing</h4>
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-3 gap-2">
+          <button id="export-svg-btn" class="p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1 transition-colors" style="border-color: var(--border); color: var(--text-main);">
+            <span class="text-lg">✏️</span>
+            <span class="text-xs font-semibold">Vector (SVG)</span>
+          </button>
           <button id="export-png-btn" class="p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1 transition-colors" style="border-color: var(--border); color: var(--text-main);">
             <span class="text-lg">🖼️</span>
             <span class="text-xs font-semibold">Diagram (PNG)</span>
@@ -665,6 +745,17 @@
             </div>
           </div>
           <span class="text-xs font-bold" style="color: var(--accent);">Active</span>
+        </button>
+
+        <button data-input-mode="neck" class="mode-select-btn p-3 rounded-2xl border text-left flex items-center justify-between transition-colors" style="border-color: var(--border);">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-emerald-50 text-emerald-700 text-lg">🎼</div>
+            <div>
+              <div class="text-sm font-semibold" style="color: var(--text-main);">Full Neck (15 frets)</div>
+              <div class="text-xs" style="color: var(--text-muted);">Edit notes anywhere on the neck, pluck single strings</div>
+            </div>
+          </div>
+          <span class="text-xs" style="color: var(--text-muted);">Open</span>
         </button>
 
         <button data-input-mode="piano" class="mode-select-btn p-3 rounded-2xl border text-left flex items-center justify-between transition-colors" style="border-color: var(--border);">
@@ -707,6 +798,32 @@
     </div>
   </div>
 
+  <!-- MODAL: FULL NECK -->
+  <div id="neck-modal" class="modal fixed inset-0 bg-black/50 z-50 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="neck-title">
+    <div class="themed-card w-full max-w-[520px] rounded-t-[26px] sm:rounded-[26px] p-4 flex flex-col gap-3 max-h-[92vh] overflow-hidden">
+      <div class="flex items-center justify-between pb-2 border-b border-[var(--border)]">
+        <div class="min-w-0">
+          <h3 id="neck-title" class="font-serif text-[20px]" style="color: var(--text-main);">Full Neck</h3>
+          <p class="text-xs truncate" style="color: var(--text-muted);">Tap a fret to add or remove a note · tap a fret number to view it on the diagram</p>
+        </div>
+        <button data-close="neck-modal" class="w-11 h-11 flex items-center justify-center text-2xl leading-none shrink-0" style="color: var(--text-muted);" aria-label="Close full neck">&times;</button>
+      </div>
+      <div class="flex items-center justify-between px-1">
+        <span id="neck-chord-lbl" class="font-serif font-bold text-lg" style="color: var(--accent);">—</span>
+        <span id="neck-shape-lbl" class="text-[11px] font-mono" style="color: var(--text-muted);"></span>
+      </div>
+      <div id="neck-grid" class="flex-1 overflow-y-auto thin-scroll rounded-xl border" style="border-color: var(--border);"></div>
+      <div>
+        <div class="text-[10px] uppercase tracking-wider mb-1.5" style="color: var(--text-muted);">Pluck a string</div>
+        <div id="neck-pluck-row" class="grid gap-1.5"></div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="neck-strum-btn" class="py-2.5 rounded-full border text-xs font-semibold" style="border-color: var(--border); color: var(--text-main);">🔊 Strum</button>
+        <button data-close="neck-modal" class="py-2.5 rounded-full text-white text-xs font-semibold" style="background-color: var(--accent);">Done</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: SOUND PICKER -->
   <div id="sound-modal" class="modal fixed inset-0 bg-black/50 z-50 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="sound-title">
     <div class="themed-card w-full max-w-[430px] rounded-t-[26px] sm:rounded-[26px] p-4 flex flex-col gap-3 max-h-[85vh] overflow-hidden">
@@ -744,7 +861,7 @@
   /* ------------------------------------------------------------------
      1. NOTE NAMES & SPELLING
      ------------------------------------------------------------------ */
-  const APP_VERSION = '1.7.0';
+  const APP_VERSION = '1.8.0';
   const STORAGE_KEY = 'chordilisor.state.v1';
 
   const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -938,6 +1055,7 @@
     volume: 85,
     visibleFrets: 5,
     diagramNotes: true,
+    dotLabel: 'note',
     lefty: false,
     playbackStyle: 'strum',
     sound: 'auto',
@@ -962,7 +1080,7 @@
     pianoNotes: new Set()
   };
 
-  const PERSIST_KEYS = ['theme', 'tuning', 'capo', 'volume', 'visibleFrets', 'diagramNotes', 'lefty', 'playbackStyle', 'sound', 'reverb',
+  const PERSIST_KEYS = ['theme', 'tuning', 'capo', 'volume', 'visibleFrets', 'diagramNotes', 'dotLabel', 'lefty', 'playbackStyle', 'sound', 'reverb',
     'spellingPref', 'useSolfege', 'wakeLockActive', 'positionOrder', 'frets', 'baseFret', 'favorites', 'history'];
 
   let saveTimer = null;
@@ -988,6 +1106,7 @@
       if (raw) {
         const data = JSON.parse(raw);
         PERSIST_KEYS.forEach(k => { if (data[k] !== undefined) AppState[k] = data[k]; });
+        if (data.dotLabel === undefined && data.diagramNotes === false) AppState.dotLabel = 'finger'; // from v1.7 and earlier
       }
     } catch (e) { /* ignore corrupt or blocked storage */ }
     sanitizeState();
@@ -997,6 +1116,8 @@
     if (!THEMES.includes(AppState.theme)) AppState.theme = 'white';
     if (!['auto', 'sharps', 'flats'].includes(AppState.spellingPref)) AppState.spellingPref = 'auto';
     if (!['common', 'caged'].includes(AppState.positionOrder)) AppState.positionOrder = 'common';
+    if (!['note', 'finger', 'interval'].includes(AppState.dotLabel)) AppState.dotLabel = 'note';
+    AppState.diagramNotes = AppState.dotLabel !== 'finger';
     ['diagramNotes', 'lefty', 'useSolfege', 'wakeLockActive'].forEach(k => { AppState[k] = !!AppState[k]; });
     if (!INSTRUMENT_TUNINGS[AppState.tuning]) AppState.tuning = 'standard';
     const n = INSTRUMENT_TUNINGS[AppState.tuning].midis.length;
@@ -1021,7 +1142,7 @@
      Kept per device: tuning, capo, volume, visible frets and the current fretboard.
      ------------------------------------------------------------------ */
   const THEMES = ['white', 'black', 'softBlue', 'sage', 'sand'];
-  const SYNC_SETTING_KEYS = ['theme', 'sound', 'playbackStyle', 'reverb', 'diagramNotes', 'lefty', 'spellingPref', 'useSolfege', 'wakeLockActive', 'positionOrder'];
+  const SYNC_SETTING_KEYS = ['theme', 'sound', 'playbackStyle', 'reverb', 'dotLabel', 'lefty', 'spellingPref', 'useSolfege', 'wakeLockActive', 'positionOrder'];
   let applyingRemote = false;
   let resolveSyncReady;
 
@@ -1702,10 +1823,10 @@
 
     playChord(midisArray, styleOverride) {
       this.init();
-      if (!this.ctx || this.volume <= 0) return;
+      if (!this.ctx || this.volume <= 0) return [];
       const notes = [];
       (midisArray || []).forEach((m, i) => { if (m > 0) notes.push({ m, i }); });
-      if (!notes.length) return;
+      if (!notes.length) return [];
       const p = this.ensureBus(), key = this.busKey;
       const style = styleOverride || this.style;
       const now = this.ctx.currentTime + 0.02;
@@ -1715,11 +1836,14 @@
       const step = style === 'block' ? 0.004 : style === 'arp' ? 0.17 : (p.tight ? 0.012 : 0.03);
       const gainEach = 0.62 / Math.sqrt(notes.length);
       let t = now;
+      const schedule = [];
       order.forEach((n, k) => {
         const accent = (style === 'strumUp' ? 0.8 : 1) * (0.86 + Math.random() * 0.14);
         this.playNote(n.m, t, gainEach * accent, n.i, p, key);
+        schedule.push({ string: n.i, at: t - this.ctx.currentTime });
         t += step * (0.8 + Math.random() * 0.4);
       });
+      return schedule; // lets the UI animate each string as it sounds
     }
 
     /** Short down–up pattern for auditioning a sound */
@@ -1739,13 +1863,54 @@
   }
   function getFretboardMidis() { return midisFor(AppState.frets); }
 
+  /** Visual string vibration, on the main diagram and in the full-neck view */
+  function vibrateString(s, delaySec = 0) {
+    setTimeout(() => {
+      document.querySelectorAll(`[data-str="${s}"]`).forEach(el => {
+        el.classList.remove('vibrating');
+        void el.getBoundingClientRect();
+        el.classList.add('vibrating');
+        setTimeout(() => el.classList.remove('vibrating'), 360);
+      });
+    }, Math.max(0, delaySec * 1000));
+  }
+
+  /** Play the fretboard chord (optionally with a one-off strum style) and animate the strings */
+  function playFretboard(style) {
+    const schedule = audio.playChord(getFretboardMidis(), style) || [];
+    schedule.forEach(ev => vibrateString(ev.string, ev.at));
+  }
+
+  function pluckString(s) {
+    const f = AppState.frets[s];
+    if (f < 0) { showToast(`String ${tuningObj().midis.length - s} is muted`); return; }
+    audio.playPluck(tuningObj().midis[s] + AppState.capo + f);
+    vibrateString(s);
+  }
+
+  /** Label for a dot: note name, finger number or interval from the current chord */
+  function dotLabelFor(s, fret, fingers, tuning, capo) {
+    const pc = mod12(tuning.midis[s] + capo + fret);
+    if (AppState.dotLabel === 'finger') return fret > 0 ? (fingers[s] || '') : '';
+    if (AppState.dotLabel === 'interval') {
+      const r = AppState.currentResult;
+      const f = r && r.formula ? r.formula.find(x => x.pc === pc) : null;
+      if (f) return f.degree === '1' ? 'R' : f.degree;
+    }
+    return fmtNote(simpleNoteName(pc));
+  }
+
+  function noteWithOctave(midi) {
+    return `${simpleNoteName(mod12(midi))}${Math.floor(midi / 12) - 1}`;
+  }
+
   /* ------------------------------------------------------------------
      8. CORE ACTIONS
      ------------------------------------------------------------------ */
   function setFrets(frets, { play = true } = {}) {
     AppState.frets = frets.slice();
     AppState.baseFret = fitBaseFret(AppState.frets, AppState.visibleFrets);
-    if (play) audio.playChord(getFretboardMidis());
+    if (play) playFretboard();
   }
 
   function addHistory(name) {
@@ -1861,6 +2026,9 @@
     renderOtherPositions();
     renderSettingsLists();
     renderHeaderBadge();
+    renderShapeInfo();
+    renderStudioPanel();
+    if (!$('neck-modal').classList.contains('hidden')) renderNeck();
     saveState();
   }
 
@@ -1994,7 +2162,7 @@
 
     for (let s = 0; s < n; s++) {
       const thick = (1.8 - (s * 0.9) / Math.max(1, n - 1)).toFixed(2);
-      svg += `<line x1="${xOf(s)}" y1="${padTop}" x2="${xOf(s)}" y2="${padTop + gridH}" stroke="var(--fret-wire)" stroke-width="${thick}"/>`;
+      svg += `<line ${interactive ? `data-str="${s}" class="str-line"` : ''} x1="${xOf(s)}" y1="${padTop}" x2="${xOf(s)}" y2="${padTop + gridH}" stroke="var(--fret-wire)" stroke-width="${thick}"/>`;
     }
 
     // Fret numbers
@@ -2015,7 +2183,7 @@
         const r = big ? 7.5 : 5;
         const cy = padTop - (big ? 13 : 9);
         const midi = tuning.midis[s] + capo;
-        const label = AppState.diagramNotes ? fmtNote(simpleNoteName(mod12(midi))) : '';
+        const label = AppState.dotLabel === 'finger' ? '' : dotLabelFor(s, 0, fingers, tuning, capo);
         svg += `<circle cx="${x}" cy="${cy}" r="${r}" stroke="var(--text-main)" stroke-width="1.1" fill="none"/>`;
         if (label && big) svg += `<text x="${x}" y="${cy + 2.8}" fill="var(--text-main)" font-family="sans-serif" font-weight="600" font-size="${label.length > 2 ? 6 : 7.5}" text-anchor="middle">${escapeHtml(label)}</text>`;
       }
@@ -2030,7 +2198,7 @@
       const y = padTop + (rel - 1) * fs + fs / 2;
       const midi = tuning.midis[s] + capo + fret;
       const noteName = fmtNote(simpleNoteName(mod12(midi)));
-      const dotText = AppState.diagramNotes ? noteName : (fingers[s] || '');
+      const dotText = dotLabelFor(s, fret, fingers, tuning, capo);
       const r = big ? 9.5 : 6.5;
       const fSize = big ? (String(dotText).length > 2 ? 7 : 9) : (String(dotText).length > 2 ? 5 : 6.5);
       svg += `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--dot-fill)"/>`;
@@ -2051,9 +2219,10 @@
       }
       if (fret < 0) return;
       let txt = '';
-      if (AppState.diagramNotes) txt = fret > 0 ? (fingers[s] || '') : '';
+      const showFingers = AppState.dotLabel !== 'finger';
+      if (showFingers) txt = fret > 0 ? (fingers[s] || '') : '';
       else txt = fmtNote(simpleNoteName(mod12(tuning.midis[s] + capo + fret)));
-      if (txt !== '') svg += `<text x="${x}" y="${y}" fill="var(--text-main)" font-family="Lora, Georgia, serif" font-size="${AppState.diagramNotes ? fSize : fSize - 2}" text-anchor="middle">${escapeHtml(txt)}</text>`;
+      if (txt !== '') svg += `<text x="${x}" y="${y}" fill="var(--text-main)" font-family="Lora, Georgia, serif" font-size="${showFingers ? fSize : fSize - 2}" text-anchor="middle">${escapeHtml(txt)}</text>`;
     });
 
     if (interactive) {
@@ -2200,6 +2369,7 @@
     } else {
       AppState.frets[s] = 0;
       audio.playPluck(tuningObj().midis[s] + AppState.capo);
+      vibrateString(s);
     }
     onManualEdit();
   };
@@ -2210,6 +2380,7 @@
     } else {
       AppState.frets[s] = fret;
       audio.playPluck(tuningObj().midis[s] + AppState.capo + fret);
+      setTimeout(() => vibrateString(s), 0); // after the re-render
     }
     onManualEdit();
   };
@@ -2219,8 +2390,157 @@
     if (next === AppState.baseFret) return;
     AppState.baseFret = next;
     renderMainDiagram();
+    renderStudioPanel();
     saveState();
   };
+
+  /* ------------------------------------------------------------------
+     10b. SHAPE INFO, FULL NECK, PLUCK ROWS, STUDIO PANEL
+     ------------------------------------------------------------------ */
+  const shapeCode = frets => frets.map(f => (f < 0 ? 'x' : f)).join(frets.some(f => f > 9) ? '-' : '');
+
+  function renderShapeInfo() {
+    const n = AppState.frets.length;
+    const ms = getFretboardMidis();
+    let low = -1;
+    ms.forEach((m, i) => { if (m > 0 && (low < 0 || m < ms[low])) low = i; });
+    $('shape-code').textContent = shapeCode(AppState.frets);
+    $('bass-info').textContent = low >= 0 ? `Bass ${fmtNote(noteWithOctave(ms[low]))} · str ${n - low}` : '';
+  }
+
+  function stringOrder() {
+    const n = tuningObj().midis.length;
+    const order = Array.from({ length: n }, (_, i) => i);
+    return AppState.lefty ? order.reverse() : order;
+  }
+
+  function renderPluckRow(el) {
+    if (!el) return;
+    const t = tuningObj(), n = t.midis.length;
+    el.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
+    el.innerHTML = '';
+    stringOrder().forEach(s => {
+      const f = AppState.frets[s];
+      const b = document.createElement('button');
+      b.className = 'py-1.5 rounded-xl border flex flex-col items-center active:scale-95 transition-transform';
+      b.style.borderColor = 'var(--border)';
+      const open = fmtNote(simpleNoteName(mod12(t.midis[s] + AppState.capo)));
+      const now = f < 0 ? '✕' : fmtNote(simpleNoteName(mod12(t.midis[s] + AppState.capo + f)));
+      b.innerHTML = `<span class="text-[9px]" style="color: var(--text-muted);">${n - s} (${escapeHtml(open)})</span><span class="text-xs font-bold" style="color: ${f < 0 ? 'var(--text-muted)' : 'var(--text-main)'};">${escapeHtml(now)}</span>`;
+      b.title = f < 0 ? 'Muted string' : `Pluck string ${n - s}`;
+      b.onclick = () => pluckString(s);
+      el.appendChild(b);
+    });
+  }
+
+  const NECK_FRETS = 15;
+  const INLAYS = { 3: '•', 5: '•', 7: '•', 9: '•', 12: '••', 15: '•' };
+
+  function renderNeck() {
+    const t = tuningObj(), n = t.midis.length;
+    const order = stringOrder();
+    const cols = `34px repeat(${n}, minmax(0, 1fr)) 18px`;
+    const grid = $('neck-grid');
+    const fingers = autoFingers(AppState.frets).fingers;
+    const winEnd = AppState.baseFret + AppState.visibleFrets - 1;
+    let html = `<div class="grid sticky top-0 z-10 border-b" style="grid-template-columns:${cols}; border-color: var(--border); background: var(--pill-bg);">`;
+    html += `<div class="text-[9px] flex items-center justify-center" style="color: var(--text-muted);">FRET</div>`;
+    order.forEach(s => {
+      const f = AppState.frets[s];
+      const mark = f < 0 ? '✕' : f === 0 ? '○' : '';
+      const openName = fmtNote(simpleNoteName(mod12(t.midis[s] + AppState.capo)));
+      html += `<button class="py-1 flex flex-col items-center" onclick="onTopMarkerClick(${s})" title="Toggle open / muted">
+        <span class="text-[9px]" style="color: var(--text-muted);">${n - s} ${escapeHtml(openName)}</span>
+        <span class="text-xs font-bold h-4" style="color: ${f < 0 ? 'var(--orange-menu)' : 'var(--text-main)'};">${mark}</span></button>`;
+    });
+    html += `<div></div></div>`;
+    for (let fr = 1; fr <= NECK_FRETS; fr++) {
+      const inWin = fr >= AppState.baseFret && fr <= winEnd;
+      html += `<div class="grid border-b" style="grid-template-columns:${cols}; border-color: var(--border); ${inWin ? 'background: var(--interactive-hover);' : ''}">`;
+      html += `<button class="text-[11px] font-bold flex items-center justify-center border-r" style="color: ${inWin ? 'var(--accent)' : 'var(--text-muted)'}; border-color: var(--border);" onclick="jumpNeckWindow(${fr})" title="Show from fret ${fr} on the diagram">${fr}</button>`;
+      order.forEach((s, ci) => {
+        const sw = (2.4 - (s * 1.4) / Math.max(1, n - 1)).toFixed(2);
+        let dot = '';
+        if (AppState.frets[s] === fr) dot = `<span class="neck-dot">${escapeHtml(dotLabelFor(s, fr, fingers, t, AppState.capo))}</span>`;
+        html += `<div class="neck-cell" data-str="${s}" style="--sw:${sw}px" onclick="onFretCellClick(${s}, ${fr})">${dot}</div>`;
+      });
+      html += `<div class="text-[9px] flex items-center justify-center" style="color: var(--text-muted);">${INLAYS[fr] || ''}</div></div>`;
+    }
+    grid.innerHTML = html;
+    $('neck-chord-lbl').textContent = AppState.currentResult ? displayChordName(AppState.currentResult) : (AppState.playedPcs.length ? '?' : '—');
+    $('neck-shape-lbl').textContent = `${shapeCode(AppState.frets)}${AppState.capo ? ' · capo ' + AppState.capo : ''}`;
+    renderPluckRow($('neck-pluck-row'));
+  }
+
+  window.jumpNeckWindow = function (fr) {
+    AppState.baseFret = Math.max(1, Math.min(15, fr));
+    renderMainDiagram();
+    renderNeck();
+    renderStudioPanel();
+    saveState();
+    showToast(`Diagram now starts at fret ${AppState.baseFret}`);
+  };
+
+  function openNeck() {
+    renderNeck();
+    openModal('neck-modal');
+    // bring the diagram window into view in the scroll area
+    const row = $('neck-grid').children[Math.min(AppState.baseFret, NECK_FRETS)];
+    if (row && AppState.baseFret > 3) row.scrollIntoView({ block: 'center' });
+  }
+
+  function setDotLabel(mode) {
+    AppState.dotLabel = ['note', 'finger', 'interval'].includes(mode) ? mode : 'note';
+    AppState.diagramNotes = AppState.dotLabel !== 'finger';
+    $('dot-label-select').value = AppState.dotLabel;
+    renderMainDiagram();
+    renderOtherPositions();
+    renderStudioPanel();
+    if (!$('neck-modal').classList.contains('hidden')) renderNeck();
+    saveState();
+  }
+
+  const QUICK_QUALITIES = ['maj', 'm', '7', 'maj7', 'm7', 'sus2', 'sus4', 'add9', '6', 'm6', '9', 'dim', 'm7b5', 'aug'];
+
+  function renderStudioPanel() {
+    const panel = $('studio-panel');
+    if (!panel || getComputedStyle(panel).display === 'none') return; // phone layout: skip the work
+    renderPluckRow($('side-pluck-row'));
+    document.querySelectorAll('#side-dot-seg .seg-btn').forEach(b => {
+      const on = b.dataset.dot === AppState.dotLabel;
+      b.style.backgroundColor = on ? 'var(--accent)' : 'transparent';
+      b.style.color = on ? '#FFFFFF' : 'var(--text-main)';
+      b.style.borderColor = on ? 'var(--accent)' : 'var(--border)';
+    });
+    const r = AppState.currentResult;
+    const curRoot = r ? r.rootPitchClass : AppState.selectedLibRootPc;
+    const curQ = r && r.tmplId ? r.tmplId : null;
+    const chip = (label, on, onClick) => {
+      const b = document.createElement('button');
+      b.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold border';
+      b.style.borderColor = on ? 'var(--accent)' : 'var(--border)';
+      b.style.backgroundColor = on ? 'var(--accent)' : 'transparent';
+      b.style.color = on ? '#FFFFFF' : 'var(--text-main)';
+      b.textContent = label;
+      b.onclick = onClick;
+      return b;
+    };
+    const roots = $('side-root-chips'); roots.innerHTML = '';
+    for (let pc = 0; pc < 12; pc++) {
+      roots.appendChild(chip(fmtNote(chooseRootName(pc, !!(r && r.isMinor), null)), pc === curRoot, () => {
+        AppState.selectedLibRootPc = pc;
+        const q = curQ && QUICK_QUALITIES.includes(curQ) ? curQ : 'maj';
+        loadChordSpec(makeSpec(pc, q));
+      }));
+    }
+    const quals = $('side-quality-chips'); quals.innerHTML = '';
+    QUICK_QUALITIES.forEach(id => {
+      const tmpl = TEMPLATE_BY_ID[id];
+      quals.appendChild(chip(id === 'maj' ? 'Major' : tmpl.symbol, id === curQ, () => loadChordSpec(makeSpec(curRoot, id))));
+    });
+    const win = `${AppState.baseFret}–${AppState.baseFret + AppState.visibleFrets - 1}`;
+    $('side-neck-info').textContent = `${shapeCode(AppState.frets)} · diagram shows frets ${win}`;
+  }
 
   /* ------------------------------------------------------------------
      11. UI HELPERS (toast, modals, wake lock)
@@ -2274,7 +2594,7 @@
   function syncControls() {
     $('visible-frets-range').value = AppState.visibleFrets;
     $('visible-frets-lbl').textContent = `${AppState.visibleFrets} frets`;
-    $('diagram-style-toggle').checked = AppState.diagramNotes;
+    $('dot-label-select').value = AppState.dotLabel;
     $('lefty-toggle').checked = AppState.lefty;
     $('tuning-select').value = AppState.tuning;
     $('playback-style-select').value = AppState.playbackStyle;
@@ -2658,6 +2978,26 @@
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
 
+  function exportDiagramSVG() {
+    const cs = getComputedStyle(document.documentElement);
+    const bg = cs.getPropertyValue('--card-bg').trim() || '#FFFFFF';
+    const textCol = cs.getPropertyValue('--text-main').trim() || '#2B435C';
+    const mutedCol = cs.getPropertyValue('--text-muted').trim() || '#5E758C';
+    const inner = resolveCssVars(createFretboardSVG(AppState.frets, { width: 172, height: 228, baseFret: AppState.baseFret }))
+      .replace('<svg ', '<svg x="14" y="44" ');
+    const title = AppState.currentResult ? displayChordName(AppState.currentResult) : 'Chordilisor';
+    const foot = `${tuningObj().name}${AppState.capo ? ' · Capo ' + AppState.capo : ''} · ${shapeCode(AppState.frets)}`;
+    const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="606" viewBox="0 0 200 303">
+  <rect width="200" height="303" fill="${bg}"/>
+  <text x="100" y="30" fill="${textCol}" font-family="Lora, Georgia, serif" font-size="22" font-weight="700" text-anchor="middle">${escapeHtml(title)}</text>
+  ${inner}
+  <text x="100" y="292" fill="${mutedCol}" font-family="Inter, system-ui, sans-serif" font-size="7" text-anchor="middle">${escapeHtml(foot)}</text>
+</svg>`;
+    deliverBlob(new Blob([svg], { type: 'image/svg+xml' }), `Chordilisor-${safeFileName(AppState.currentResult?.canonicalName || 'Diagram')}.svg`);
+    showToast('Exported diagram SVG');
+  }
+
   function exportChordMIDI() {
     const midis = getFretboardMidis().filter(m => m > 0);
     if (!midis.length) { showToast('No active notes to export'); return; }
@@ -2879,7 +3219,7 @@
     chordNameBtn.addEventListener('click', () => {
       chordNameBtn.classList.add('strum-active');
       setTimeout(() => chordNameBtn.classList.remove('strum-active'), 220);
-      audio.playChord(getFretboardMidis());
+      playFretboard();
     });
 
     // Text input
@@ -2961,6 +3301,7 @@
     document.querySelectorAll('.mode-select-btn').forEach(b => b.addEventListener('click', () => {
       closeModal('input-mode-modal');
       if (b.dataset.inputMode === 'piano') openPiano();
+      if (b.dataset.inputMode === 'neck') openNeck();
     }));
 
     // Piano
@@ -2992,7 +3333,23 @@
       showToast(`${tuningObj().name}`);
     });
 
-    $('diagram-style-toggle').addEventListener('change', e => { AppState.diagramNotes = e.target.checked; renderMainDiagram(); renderOtherPositions(); saveState(); });
+    $('dot-label-select').addEventListener('change', e => setDotLabel(e.target.value));
+    document.querySelectorAll('#side-dot-seg .seg-btn').forEach(b => b.addEventListener('click', () => setDotLabel(b.dataset.dot)));
+    document.querySelectorAll('.side-play-btn').forEach(b => b.addEventListener('click', () => playFretboard(b.dataset.playStyle)));
+    $('side-neck-btn').addEventListener('click', openNeck);
+    $('neck-strum-btn').addEventListener('click', () => playFretboard());
+    $('export-svg-btn').addEventListener('click', exportDiagramSVG);
+    // Space bar strums (when not typing in a field and no dialog is open)
+    document.addEventListener('keydown', e => {
+      if (e.code !== 'Space' || e.repeat) return;
+      const tag = (document.activeElement && document.activeElement.tagName) || '';
+      if (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(tag)) return;
+      if (Array.from(document.querySelectorAll('.modal')).some(m => !m.classList.contains('hidden') && m.id !== 'neck-modal')) return;
+      e.preventDefault();
+      playFretboard();
+    });
+    // Re-render the studio panel when the window becomes wide enough to show it
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', () => renderStudioPanel());
     $('lefty-toggle').addEventListener('change', e => { AppState.lefty = e.target.checked; renderMainDiagram(); renderOtherPositions(); saveState(); });
     $('spelling-pref-select').addEventListener('change', e => { AppState.spellingPref = e.target.value; analyzeAndRender(); });
     $('solfege-toggle').addEventListener('change', e => { AppState.useSolfege = e.target.checked; analyzeAndRender(); });

@@ -4,7 +4,7 @@
 
 ### ▶️ [Open Chordilisor](https://sampatwardhan100-lab.github.io/Chordilisor/)
 
-![Version](https://img.shields.io/badge/version-1.7.0-2C5A7D) ![Platform](https://img.shields.io/badge/works%20on-iPhone%20·%20iPad%20·%20Mac%20·%20Android-5E758C) ![Single file](https://img.shields.io/badge/single%20file-HTML-E67E43)
+![Version](https://img.shields.io/badge/version-1.8.0-2C5A7D) ![Platform](https://img.shields.io/badge/works%20on-iPhone%20·%20iPad%20·%20Mac%20·%20Android-5E758C) ![Single file](https://img.shields.io/badge/single%20file-HTML-E67E43)
 
 ---
 
@@ -18,8 +18,10 @@
 | 🧭 **Theory tools** | CAGED explorer, chord library, transpose, capo helper, substitutions and compatible scales |
 | 🔊 **Sound** | 11 modelled guitar sounds (acoustic, 12-string, nylon, jazz, clean, crunch, high gain, palm mute, ukulele, mandolin, bass), 4 strum styles and room reverb |
 | ☁️ **Sync** | Optional Google or email account syncs favourites, recent chords and settings across devices |
-| 📤 **Share** | Share links open the exact voicing; export the diagram as PNG or the chord as a MIDI file |
-| 🎨 **Make it yours** | 5 themes, left-handed mode, Solfège names, adjustable visible frets, screen keep-awake |
+| 📤 **Share** | Share links open the exact voicing; export the diagram as SVG or PNG, or the chord as a MIDI file |
+| 🎼 **Full neck** | 15-fret neck view: edit notes anywhere, pluck single strings, jump the diagram to any position |
+| 💻 **Wide screens** | On laptops and iPad landscape a studio panel adds strum/arpeggio buttons, string plucker, dot-label switch and one-tap quick chords (Space bar strums) |
+| 🎨 **Make it yours** | Dots show notes, fingers or intervals (R 3 5); 5 themes, left-handed mode, Solfège names, adjustable visible frets, screen keep-awake |
 
 ## Use it on your phone
 
@@ -41,6 +43,7 @@ The app currently needs an internet connection to load its styles and fonts.
 
 ## What's new
 
+- **v1.8.0** – Interval dot labels, string vibration on strum, full 15-fret neck with single-string plucking, shape code + bass note readout, SVG export, wide-screen studio panel
 - **v1.7.0** – Account & sync: Google or email sign-in, cloud sync via Firestore, works offline and catches up later
 - **v1.6.0** – 11 modelled guitar sounds, 4 strum styles, room reverb, quick sound picker
 - **v1.5.0** – Proofed rebuild: new voicing engine, piano input, persistence, share links, many fixes

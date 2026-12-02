@@ -4,7 +4,7 @@
 
 ### ▶️ [Open Chordilisor](https://sampatwardhan100-lab.github.io/Chordilisor/)
 
-![Version](https://img.shields.io/badge/version-1.8.0-2C5A7D) ![Platform](https://img.shields.io/badge/works%20on-iPhone%20·%20iPad%20·%20Mac%20·%20Android-5E758C) ![Single file](https://img.shields.io/badge/single%20file-HTML-E67E43)
+![Version](https://img.shields.io/badge/version-2.0.0-2C5A7D) ![Platform](https://img.shields.io/badge/works%20on-iPhone%20·%20iPad%20·%20Mac%20·%20Android-5E758C) ![Offline](https://img.shields.io/badge/works-offline-E67E43) ![Mobile Core](https://img.shields.io/badge/design-Mobile%20Core-36698F)
 
 ---
 
@@ -29,7 +29,7 @@
 - **Android:** open the link in Chrome → ⋮ menu → **Add to Home screen**.
 - If you hear no sound on iPhone, check the silent switch is off.
 
-The app currently needs an internet connection to load its styles and fonts.
+After the first visit the app opens and works offline (chords, sounds, saved items). Sign-in and sync catch up when you're back online.
 
 ## Firebase setup (project `chordilisor`)
 
@@ -43,6 +43,7 @@ The app currently needs an internet connection to load its styles and fonts.
 
 ## What's new
 
+- **v2.0.0** – Rebuilt on **Mobile Core**: bottom bar (Chord · Library · Saved · Tools · Settings) that becomes a side rail on iPad/Mac; every pop-up is a bottom sheet you can drag down or close with Back; Saved list with swipe-to-remove and Undo; light/dark follows your phone (5 colour themes still available); system fonts, 16px inputs, 48px tap targets, safe areas; installable app with icon, works offline. The previous version stays at [`v1/`](https://sampatwardhan100-lab.github.io/Chordilisor/v1/)
 - **v1.8.0** – Interval dot labels, string vibration on strum, full 15-fret neck with single-string plucking, shape code + bass note readout, SVG export, wide-screen studio panel
 - **v1.7.0** – Account & sync: Google or email sign-in, cloud sync via Firestore, works offline and catches up later
 - **v1.6.0** – 11 modelled guitar sounds, 4 strum styles, room reverb, quick sound picker
@@ -50,7 +51,9 @@ The app currently needs an internet connection to load its styles and fonts.
 
 ## Project files
 
-- `index.html` – the whole app (HTML, CSS and JavaScript in one file)
+- `index.html` – the whole app (HTML, CSS and JavaScript in one file, no external libraries)
+- `manifest.json`, `sw.js`, `icons/` – install-to-home-screen and offline support
+- `v1/` – the previous version (v1.8)
 - `firestore.rules` – Firestore security rules (each user can only access their own data)
 
 ---

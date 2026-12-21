@@ -1561,6 +1561,7 @@
         - (fi.barre ? 2 : 0)
         - inner * 8
         - missingOpt * 4
+        - (opens && maxF > 4 ? 25 : 0) // open strings beside high-fret notes: awkward, so listed last
         + (last === n - 1 ? 1 : 0);
 
       const sig = frets.join(',');
@@ -1600,7 +1601,15 @@
     // Drop voicings that are just a higher-ranked voicing with strings removed
     const kept = [];
     for (const v of list) {
-      const dominated = kept.some(k => v.frets.every((f, s) => f < 0 || k.frets[s] === f));
+      // A voicing is redundant if it is a higher-ranked one with strings removed, except the
+      // classic "top-four-strings" shapes (only low strings dropped, 4+ notes kept), e.g. xx3211 for F.
+      const dominated = kept.some(k => {
+        if (!v.frets.every((f, s) => f < 0 || k.frets[s] === f)) return false;
+        const sounding = v.frets.filter(f => f >= 0).length;
+        const first = v.frets.findIndex(f => f >= 0);
+        const onlyLowDropped = v.frets.slice(first).every(f => f >= 0) && k.frets.slice(first).every((f, i) => f === v.frets[first + i]);
+        return !(onlyLowDropped && sounding >= 4 && sounding < k.frets.filter(f => f >= 0).length && v.frets.length >= 6);
+      });
       if (!dominated) kept.push(v);
       if (kept.length >= 30) break;
     }

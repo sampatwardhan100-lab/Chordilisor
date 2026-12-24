@@ -1,6 +1,6 @@
 # Chordilisor roadmap: as good as Oolimo, then better
 
-Written 24 Dec 2026 against **v2.0.0**. **Phase 1 shipped in v2.1.0, Phase 2 in v2.2.0** (24 Dec 2026). The gaps below come from reading the code and running the app's own chord engine on test chords. Tick items off as they ship.
+Written 24 Dec 2026 against **v2.0.0**. **Phase 1 shipped in v2.1.0, Phase 2 in v2.2.0, Phase 3 in v2.3.0** (24 Dec 2026). The gaps below come from reading the code and running the app's own chord engine on test chords. Tick items off as they ship.
 
 **Goal:** tap any shape and get the name a good guitarist would give it, with a clear reason, faster than anywhere else. Keep the current layout and keep it uncluttered.
 
@@ -95,11 +95,14 @@ The full chords are good: F, G, Dm7 and C7 all start with the usual shapes. Thes
 | Drop 2 | Cmaj7 `x 3 5 4 5 x` |
 | Close triads | C `x x x 5 5 3`, C `x x 10 9 8 x` |
 
-- [ ] Add a filter to Other Positions: **Common · Shells · Triads · Drop 2 · Drop 3 · CAGED**.
-- [ ] Keep Common as the default, most-used shapes first.
-- [ ] Group by root string: 6th, 5th, 4th.
-- [ ] Rank G `3 2 0 0 0 3` and `3 2 0 0 3 3` first, as now. Re-check this after every engine change.
+- [x] Add a filter to Other Positions: **Common · Shells · Triads · Drop 2 · Drop 3 · CAGED** (a dropdown, since the column is narrow). Only the filters that fit the chord are offered: Shells for 4-note 7th/6th chords, Triads for 3-note chords, Drop 2 / Drop 3 for 4-note chords, on 6-string tunings. The choice is remembered and comes back when it fits again.
+- [x] Keep Common as the default, most-used shapes first.
+- [x] Group by root string: 6th, 5th, 4th (triads by string set: 6-5-4 … 3-2-1), lowest on the neck first.
+- [x] Rank G `3 2 0 0 0 3` and `3 2 0 0 3 3` first, as now. Checked after this change: still first.
 
+All five shapes in the table above are now offered (C7 `8x89xx` and `x323xx`, Cmaj7 `8x998x` and `x3545x`, C `xxx553` and `x x 10 9 8 x`). Shapes follow the chord's bass, so type C/E to get first-inversion triads. Hand stretch is kept within four frets.
+
+**Later, from Phase 3:** shells for 9th/13th chords (root, 3rd, 7th + the extension); triads in all inversions at once.
 ## Phase 4: go past Oolimo
 
 - [ ] MIDI keyboard input

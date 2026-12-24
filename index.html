@@ -10,7 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Chordilisor">
-  <title>Chordilisor - Precision Chord Analyser v2.2.0</title>
+  <title>Chordilisor - Precision Chord Analyser v2.3.0</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -388,6 +388,9 @@
     #other-positions-container { width: 100%; flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
     .pos-item { width: 100%; display: flex; flex-direction: column; align-items: center; padding: 4px 2px; border-radius: var(--radius-sm); }
     .pos-item:active { background: var(--surface-2); transform: scale(.97); }
+    .pos-filter { min-height: 36px; font-size: 16px; font-weight: 600; padding: 0 30px 0 12px; border-radius: var(--radius-pill); background-color: var(--surface-2); border-color: transparent; color: var(--text-main); background-position: calc(100% - 18px) 50%, calc(100% - 12px) 50%; }
+    .pos-group { width: 100%; margin-top: var(--space-2); padding: 4px 4px 2px; font-size: 12px; line-height: 16px; font-weight: 700; color: var(--text-muted); text-align: center; border-top: 1px solid var(--border); }
+    .pos-group:first-child { margin-top: 0; border-top: 0; }
     .pos-label { font-size: 12px; line-height: 14px; font-weight: 700; color: var(--accent-ink); margin-bottom: 2px; text-align: center; }
     .positions-foot { width: 100%; border-top: 1px solid var(--border); margin-top: 4px; padding-top: 4px; text-align: center; font-size: 12px; line-height: 16px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
 
@@ -563,10 +566,10 @@
 
             <div class="card positions-card">
               <h2>Other Positions</h2>
-              <div class="seg sm" role="group" aria-label="Order positions by">
-                <button id="pos-order-common-btn" aria-pressed="true">Common</button>
-                <button id="pos-order-caged-btn" aria-pressed="false">CAGED</button>
-              </div>
+              <select id="pos-filter" class="mc-select pos-filter" aria-label="Which positions to show">
+                <option value="common">Common</option><option value="shells">Shells</option><option value="triads">Triads</option>
+                <option value="drop2">Drop 2</option><option value="drop3">Drop 3</option><option value="caged">CAGED</option>
+              </select>
               <div id="other-positions-container" class="thin-scroll" tabindex="0" aria-label="Other chord positions"></div>
               <div class="positions-foot"><span id="voicings-count-lbl">Voicings</span></div>
             </div>
@@ -814,7 +817,7 @@
 
         <div class="mc-section-label"><span>About</span></div>
         <div class="mc-card">
-          <div style="display:flex;justify-content:space-between;align-items:center"><b class="serif" style="font-size:18px">Chordilisor</b><span class="chip sm static">v2.2.0</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center"><b class="serif" style="font-size:18px">Chordilisor</b><span class="chip sm static">v2.3.0</span></div>
           <p class="small muted" style="margin-top:6px;font-size:14px;line-height:20px">Precision chord analyser with physically-modelled guitar sounds, playable-voicing search and a CAGED explorer. Built on Mobile Core.</p>
           <p class="small muted" style="margin-top:6px"><span id="about-sync-lbl">Settings saved on this device</span> · <a href="v1/" style="color:var(--accent-ink)">Open previous version (v1.8)</a></p>
         </div>
@@ -961,7 +964,7 @@
   /* ------------------------------------------------------------------
      1. NOTE NAMES & SPELLING
      ------------------------------------------------------------------ */
-  const APP_VERSION = '2.2.0';
+  const APP_VERSION = '2.3.0';
   const STORAGE_KEY = 'chordilisor.state.v1';
 
   const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -1218,6 +1221,7 @@
     pianoNotes: new Set()
   };
 
+  const POSITION_FILTERS = ['common', 'shells', 'triads', 'drop2', 'drop3', 'caged'];
   const PERSIST_KEYS = ['uiVersion', 'theme', 'tuning', 'capo', 'volume', 'visibleFrets', 'diagramNotes', 'dotLabel', 'lefty', 'playbackStyle', 'sound', 'reverb',
     'spellingPref', 'useSolfege', 'wakeLockActive', 'positionOrder', 'symbolStyle', 'nameStyle', 'compare', 'frets', 'baseFret', 'favorites', 'history'];
 
@@ -1254,7 +1258,7 @@
   function sanitizeState() {
     if (!THEMES.includes(AppState.theme)) AppState.theme = 'white';
     if (!['auto', 'sharps', 'flats'].includes(AppState.spellingPref)) AppState.spellingPref = 'auto';
-    if (!['common', 'caged'].includes(AppState.positionOrder)) AppState.positionOrder = 'common';
+    if (!POSITION_FILTERS.includes(AppState.positionOrder)) AppState.positionOrder = 'common';
     if (!['note', 'finger', 'interval'].includes(AppState.dotLabel)) AppState.dotLabel = 'note';
     if (!['letters', 'icons'].includes(AppState.symbolStyle)) AppState.symbolStyle = 'letters';
     if (!['short', 'detailed'].includes(AppState.nameStyle)) AppState.nameStyle = 'short';
@@ -1862,6 +1866,110 @@
     voicingCache.set(key, kept);
     if (voicingCache.size > 200) voicingCache.delete(voicingCache.keys().next().value);
     return kept;
+  }
+
+  /* ---------- Shells, close triads, Drop 2 and Drop 3 (string-set voicings) ---------- */
+  const ordinalString = k => `${k}${k === 1 ? 'st' : k === 2 ? 'nd' : k === 3 ? 'rd' : 'th'}`;
+
+  /** Which position filters make sense for this chord on this instrument */
+  function availablePositionFilters(r) {
+    const out = ['common'];
+    if (!r || !r.tmpl || r.single) return out;
+    const n = (INSTRUMENT_TUNINGS[AppState.tuning] || INSTRUMENT_TUNINGS.standard).midis.length;
+    const pcs = new Set(r.pitchClasses).size;
+    if (n >= 6 && shellNotes(r)) out.push('shells');
+    if (n >= 3 && pcs === 3) out.push('triads');
+    if (n >= 6 && pcs === 4) out.push('drop2');
+    if (n >= 6 && pcs === 4) out.push('drop3');
+    if (AppState.tuning === 'standard' && chordTypeForCaged(r.tmpl)) out.push('caged');
+    return out;
+  }
+  function activePositionFilter() {
+    const avail = availablePositionFilters(AppState.currentResult);
+    return avail.includes(AppState.positionOrder) ? AppState.positionOrder : 'common';
+  }
+
+  /** Shell = root + 3rd + 7th (or 6th). Only for 4-note chords whose 5th is a plain 5th that can go. */
+  function shellNotes(r) {
+    const t = r.tmpl;
+    if (!t || t.intervals.length !== 4 || !t.degrees.includes('5') || r.bassPitchClass !== r.rootPitchClass) return null;
+    const pick = degs => { const i = t.degrees.findIndex(d => degs.includes(d)); return i < 0 ? null : mod12(r.rootPitchClass + t.intervals[i]); };
+    const third = pick(['3', 'b3', '4', '2']), seventh = pick(['7', 'b7', 'bb7', '6']);
+    return third === null || seventh === null ? null : { root: r.rootPitchClass, third, seventh };
+  }
+
+  const structuredCache = new Map();
+  function structuredVoicings(kind, r, tuningKey, capo) {
+    const key = [kind, tuningKey, capo, AppState.useSolfege ? 's' : '', r.bassName, r.rootPitchClass, r.bassPitchClass, r.pitchClasses.join('.')].join('|');
+    if (structuredCache.has(key)) return structuredCache.get(key);
+    const open = (INSTRUMENT_TUNINGS[tuningKey] || INSTRUMENT_TUNINGS.standard).midis.map(m => m + capo);
+    const n = open.length, MAXF = 15;
+    const pcs = [...new Set(r.pitchClasses.map(mod12))];
+    let sets = [], want = pcs, test;
+    const close = m => m[m.length - 1] - m[0] < 12;
+    const raisedTo = (m, pos) => { const t = m.slice(1).concat(m[0] + 12).sort((a, b) => a - b); return t.indexOf(m[0] + 12) === pos && t[3] - t[0] < 12; };
+    if (kind === 'triads') {
+      for (let i = 0; i + 2 < n; i++) sets.push([i, i + 1, i + 2]);
+      test = close;
+    } else if (kind === 'drop2') {
+      for (let i = 0; i + 3 < n; i++) sets.push([i, i + 1, i + 2, i + 3]);
+      test = m => raisedTo(m, 2);
+    } else if (kind === 'drop3') {
+      for (let i = 0; i + 4 < n; i++) sets.push([i, i + 2, i + 3, i + 4]);
+      test = m => raisedTo(m, 1);
+    } else if (kind === 'shells') {
+      const sh = shellNotes(r);
+      if (!sh) { structuredCache.set(key, []); return []; }
+      want = [sh.root, sh.third, sh.seventh];
+      for (let L = 0; L <= Math.min(2, n - 3); L++)
+        for (let a = L + 1; a <= L + 3 && a < n; a++)
+          for (let b = a + 1; b <= L + 3 && b < n; b++) sets.push([L, a, b]);
+      test = m => m[2] - m[0] < 24 && mod12(m[0]) === sh.root;
+    }
+    const wantSet = new Set(want);
+    const out = [], seen = new Set();
+    sets.forEach(set => {
+      const opts = set.map(si => { const o = []; for (let f = 0; f <= MAXF; f++) if (wantSet.has(mod12(open[si] + f))) o.push(f); return o; });
+      const cur = [];
+      (function dfs(k) {
+        if (k === set.length) {
+          const midis = set.map((si, j) => open[si] + cur[j]);
+          for (let j = 1; j < midis.length; j++) if (midis[j] <= midis[j - 1]) return; // strictly rising, string by string
+          const got = new Set(midis.map(mod12));
+          if (got.size !== wantSet.size || midis.length !== wantSet.size) return;
+          if (mod12(midis[0]) !== r.bassPitchClass) return;
+          if (!test(midis)) return;
+          const frets = new Array(n).fill(-1);
+          set.forEach((si, j) => { frets[si] = cur[j]; });
+          const fs = fretStats(frets);
+          if (fs.maxF && fs.maxF - fs.minF > 3) return;
+          if (fs.opens && fs.maxF > 5) return;
+          const sig = frets.join(',');
+          if (seen.has(sig)) return;
+          const fi = autoFingers(frets);
+          if (!fi.ok) return;
+          seen.add(sig);
+          const low = n - set[0];
+          const group = kind === 'triads'
+            ? `Strings ${set.map(si => n - si).join('-')}`
+            : `${r.bassPitchClass === r.rootPitchClass ? 'Root' : fmtNote(r.bassName) + ' bass'} on ${ordinalString(low)} string`;
+          out.push({ frets, fingers: fi.fingers, minF: fs.minF, maxF: fs.maxF, opens: fs.opens, group, groupOrder: set[0], score: 0 });
+          return;
+        }
+        for (const f of opts[k]) {
+          if (k > 0) { // keep the hand inside four frets as we go
+            const fr = cur.slice(0, k).filter(x => x > 0).concat(f > 0 ? [f] : []);
+            if (fr.length && Math.max(...fr) - Math.min(...fr) > 3) continue;
+          }
+          cur[k] = f; dfs(k + 1);
+        }
+      })(0);
+    });
+    const pos = v => (v.maxF ? v.minF : 0);
+    out.sort((a, b) => a.groupOrder - b.groupOrder || pos(a) - pos(b));
+    structuredCache.set(key, out);
+    if (structuredCache.size > 120) structuredCache.delete(structuredCache.keys().next().value);
+    return out;
   }
 
   function chordLikeFromResult(r) {
@@ -2675,8 +2783,10 @@
   function orderedVoicings() {
     const r = AppState.currentResult;
     if (!r) return [];
+    const mode = activePositionFilter();
+    if (['shells', 'triads', 'drop2', 'drop3'].includes(mode)) return structuredVoicings(mode, r, AppState.tuning, AppState.capo);
     const all = generateVoicings(chordLikeFromResult(r), AppState.tuning, AppState.capo).slice();
-    if (AppState.positionOrder !== 'caged') return all;
+    if (mode !== 'caged') return all;
 
     const pos = v => v.minF || 0;
     const type = AppState.tuning === 'standard' ? chordTypeForCaged(r.tmpl) : null;
@@ -2707,19 +2817,30 @@
       return;
     }
 
+    syncPositionOrderButtons();
+    const mode = activePositionFilter();
     const currentSig = AppState.frets.join(',');
     const list = orderedVoicings().filter(v => v.frets.join(',') !== currentSig);
-    countLbl.textContent = `${list.length} Position${list.length === 1 ? '' : 's'}`;
+    const modeName = { shells: 'Shell', triads: 'Triad', drop2: 'Drop 2', drop3: 'Drop 3' }[mode];
+    countLbl.textContent = modeName ? `${list.length} shape${list.length === 1 ? '' : 's'}` : `${list.length} Position${list.length === 1 ? '' : 's'}`;
 
     if (!list.length) {
-      container.innerHTML = `<p class="mc-empty small">No other playable voicings</p>`;
+      container.innerHTML = `<p class="mc-empty small">${modeName ? `No other ${modeName.toLowerCase()} shapes in reach` : 'No other playable voicings'}</p>`;
       return;
     }
 
+    let lastGroup = null;
     list.forEach(v => {
+      if (v.group && v.group !== lastGroup) {
+        lastGroup = v.group;
+        const h = document.createElement('div');
+        h.className = 'pos-group';
+        h.textContent = v.group;
+        container.appendChild(h);
+      }
       const base = fitBaseFret(v.frets, AppState.visibleFrets);
       const pos = (!v.maxF || (v.opens && v.maxF <= 4)) ? 'Open' : `${v.minF}fr`;
-      const label = v.caged ? `${v.caged} shape · ${pos}` : pos;
+      const label = v.caged && (mode === 'common' || mode === 'caged') ? `${v.caged} shape · ${pos}` : pos;
       const btn = document.createElement('button');
       btn.className = 'pos-item';
       btn.title = `Use ${label} voicing`;
@@ -3153,8 +3274,10 @@
   }
 
   function syncPositionOrderButtons() {
-    $('pos-order-common-btn').setAttribute('aria-pressed', String(AppState.positionOrder === 'common'));
-    $('pos-order-caged-btn').setAttribute('aria-pressed', String(AppState.positionOrder === 'caged'));
+    const sel = $('pos-filter');
+    const avail = availablePositionFilters(AppState.currentResult);
+    [...sel.options].forEach(o => { o.hidden = o.disabled = !avail.includes(o.value); });
+    sel.value = activePositionFilter();
   }
 
   function syncControls() {
@@ -3779,8 +3902,7 @@
     const handleTextInput = () => { if (submitText(chordInput.value)) { chordInput.value = ''; chordInput.blur(); } };
     $('submit-btn').addEventListener('click', handleTextInput);
     chordInput.addEventListener('keydown', e => { if (e.key === 'Enter') handleTextInput(); });
-    $('pos-order-common-btn').addEventListener('click', () => { AppState.positionOrder = 'common'; syncPositionOrderButtons(); renderOtherPositions(); saveState(); });
-    $('pos-order-caged-btn').addEventListener('click', () => { AppState.positionOrder = 'caged'; syncPositionOrderButtons(); renderOtherPositions(); saveState(); });
+    $('pos-filter').addEventListener('change', e => { AppState.positionOrder = e.target.value; renderOtherPositions(); saveState(); $('other-positions-container').scrollTop = 0; });
     $('btn-clear').addEventListener('click', () => {
       const before = AppState.frets.slice(), spec = AppState.loadedSpec, hint = AppState.rootHint;
       AppState.frets = new Array(tuningObj().midis.length).fill(-1);

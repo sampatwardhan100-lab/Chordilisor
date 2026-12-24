@@ -1,0 +1,118 @@
+# Chordilisor roadmap: as good as Oolimo, then better
+
+Written 24 Dec 2026 against **v2.0.0**. The gaps below come from reading the code and running the app's own chord engine on test chords. Tick items off as they ship.
+
+**Goal:** tap any shape and get the name a good guitarist would give it, with a clear reason, faster than anywhere else. Keep the current layout and keep it uncluttered.
+
+## Where we stand
+
+Oolimo's column comes from the text of its analyser web page, not from hands-on testing. "Not seen" means the page doesn't mention it; its mobile app may differ.
+
+| | Chordilisor v2.0.0 | Oolimo analyser page |
+|---|---|---|
+| Name from fretboard, slash chords, alternate names | Yes | Yes |
+| Notes and intervals on the diagram | Yes, plus fingers | Yes |
+| Marks left-out notes ("omit" / "no") | Pill is greyed, name says nothing | Yes |
+| Warnings about the chord | No | Yes |
+| Letters or icons (maj / Δ) | Types both, shows letters only | Yes |
+| Short or detailed names | No | Yes |
+| Compare slots | No | Yes, 9 |
+| Custom tuning | No, 7 fixed tunings | Tuning manager |
+| Type a chord or note list | Yes | Not seen |
+| Piano input | Yes | Not seen |
+| Capo, left-handed, share link | Yes | Not seen |
+| Modelled sounds, offline, cloud sync | Yes | Not seen |
+
+**In short:** we already lead on input, sound and tools. Oolimo leads on how carefully it names and explains a chord, so that comes first.
+
+## Phase 1: naming accuracy
+
+### Fix
+- [ ] **Bug: typing `Cm7#5` loads Cmaj7#5.** The case-insensitive fallback in `findTemplate` matches `m7#5` to the alias `M7#5`. Never let lowercase `m` match uppercase `M`.
+- [ ] **Two notes get no name** unless they form a power chord. Show the interval, e.g. C + E = "Major 3rd".
+- [ ] **Simple added-note chords get far-fetched names** (see tests). Prefer the bass note as root and few missing notes over a rootless or remote chord.
+- [ ] **Rootless names look like normal ones.** C E G Bb offers F#7b5b9/C as an alternative without saying F# isn't played. Label these "no root" and list them last.
+
+### Add
+- [ ] "no 5" / "no 3" / "no root" as a small label beside the name. The chord symbol itself stays the same.
+- [ ] Missing chord types: add#11, add(b9), m(b6), m7#5, maj7b5, maj7sus2, 6sus4, m7add11, maj7add11, 9#11, 13#11, 13sus4, 7sus4b9, 7b9#11, 7#9#11, maj11.
+- [ ] Understand typed `no5`, `no3` and `omit5`, e.g. `C7(no5)`.
+- [ ] Use a "root + notes" fallback instead of `?` when no standard name fits.
+
+### Rules
+1. Name order: root, quality, extension, alterations, bass.
+2. A perfect 5th may be missing without changing the name. A b5 or #5 may not.
+3. If the bass isn't the root, use a slash name.
+4. Same notes, several names: likeliest first, others one tap away.
+
+### Tests
+
+| Notes, lowest first | v2.0.0 says | Should say |
+|---|---|---|
+| C E Bb | C7 | C7 (no 5) |
+| C E | ? | Major 3rd |
+| C D E | D7sus2/C | Cadd9 (no 5) |
+| C E G F# | D11/C | Cadd#11 |
+| C Db E G | C#dimMaj7/B# | C(addb9) |
+| C Eb G F | F7sus2/C | Cm(add11) |
+| C E G B F | ? | Cmaj7(add11) |
+| C E G Bb D F# | ? | C9#11 |
+| C E G Bb D F A | ? | C13 |
+| E G C | C/E | C/E (correct) |
+| C E G A | C6, alt Am7/C | C6, alt Am7/C (correct) |
+| C Eb Gb Bb | Cm7b5, alt Ebm6/C | Cm7b5, alt Ebm6/C (correct) |
+
+**Coverage with C in the bass:** 28 of 55 three-note sets, 115 of 165 four-note sets and 135 of 330 five-note sets get a name. Many of the rest are clusters nobody plays, so aim for every *playable* shape, not 100%.
+
+## Phase 2: explain and compare
+
+- [ ] **Why this name?** Tap the name for one or two plain sentences: "C E Bb is C7. The 5th (G) is left out, which is normal."
+- [ ] **Warnings**, shown apart from the name: no 3rd so neither major nor minor, no root, more than one equal name.
+- [ ] **Symbol style** setting: letters (maj7, dim, m) or icons (Δ, °, −).
+- [ ] **Name style** setting: short or detailed.
+- [ ] **Compare:** hold shapes in slots and play them one after the other. Start with 4 on a phone.
+- [ ] Show all alternate names. The engine keeps four but the main screen shows two.
+
+## Phase 3: better voicings
+
+The full chords are good: F, G, Dm7 and C7 all start with the usual shapes. These standard small shapes are never offered:
+
+| Type | Example (low E to high E) |
+|---|---|
+| Shell, 6th-string root | C7 `8 x 8 9 x x` |
+| Shell, 5th-string root | C7 `x 3 2 3 x x` |
+| Drop 3 | Cmaj7 `8 x 9 9 8 x` |
+| Drop 2 | Cmaj7 `x 3 5 4 5 x` |
+| Close triads | C `x x x 5 5 3`, C `x x 10 9 8 x` |
+
+- [ ] Add a filter to Other Positions: **Common · Shells · Triads · Drop 2 · Drop 3 · CAGED**.
+- [ ] Keep Common as the default, most-used shapes first.
+- [ ] Group by root string: 6th, 5th, 4th.
+- [ ] Rank G `3 2 0 0 0 3` and `3 2 0 0 3 3` first, as now. Re-check this after every engine change.
+
+## Phase 4: go past Oolimo
+
+- [ ] MIDI keyboard input
+- [ ] Mic detection, starting with single notes and then chords
+- [ ] Custom tunings, saved by name
+- [ ] Photo of a chord diagram into the library
+- [ ] PDF export of a page of chords
+- [ ] Capo shapes in every tuning, not only standard
+
+## Out of scope for now
+
+Progression builder, quiz, tuner, song key detector.
+
+## Before each release
+
+1. Every row in the Tests table passes.
+2. Checked on iPhone, iPad landscape and MacBook.
+3. Works offline, and old saved chords and share links still open.
+4. Side-by-side check: enter 20 real shapes in Chordilisor and Oolimo, and note every difference here.
+
+## References
+
+- [Oolimo chord analyser](https://www.oolimo.com/en/guitar-chords/analyze)
+- [Fachords chord theory](https://www.fachords.com/guitar-music-theory/) and [Part 2](https://www.fachords.com/advanced-chord-construction/)
+
+Use these for theory and ideas only. Don't copy their text, diagrams or design.

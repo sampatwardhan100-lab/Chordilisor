@@ -10,7 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Chordilisor">
-  <title>Chordilisor - Precision Chord Analyser v2.1.0</title>
+  <title>Chordilisor - Precision Chord Analyser v2.2.0</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -341,8 +341,31 @@
     @media (hover: hover) { .fret-interactive-zone:hover { fill: var(--interactive-hover); } }
 
     .name-card { height: 56px; flex: none; border-radius: 18px; display: flex; align-items: stretch; overflow: hidden; }
-    .name-btn { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 0 var(--space-2) 0 var(--space-6); }
+    .name-btn { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 0 var(--space-2); }
     .name-btn:active { background: var(--surface-2); }
+    .name-card .info-btn { border-left: 0; border-right: 1px solid var(--border); }
+    .name-card .info-btn.warn { color: var(--orange-menu); }
+    .name-card .info-btn.warn::after { content: ""; position: absolute; top: 12px; right: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--orange-menu); }
+    .alt-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .alt-all { min-height: 24px; padding: 0 2px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--accent-ink); }
+    #main-chord-display.long { font-size: 18px; line-height: 22px; letter-spacing: 0; white-space: normal; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .info-why p { font-size: 16px; line-height: 24px; }
+    .info-why p + p { margin-top: 8px; }
+    .info-why b { font-family: var(--font-serif); }
+    .warn-list { display: flex; flex-direction: column; gap: 8px; }
+    .warn-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: var(--radius-md); background: color-mix(in srgb, var(--orange-menu) 12%, var(--card-bg)); border: 1px solid color-mix(in srgb, var(--orange-menu) 40%, var(--border)); font-size: 14px; line-height: 20px; }
+    .warn-item .ico { color: var(--orange-menu); font-weight: 700; flex: none; }
+    .compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); padding: 0 var(--space-4); }
+    @media (min-width: 600px) { .compare-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .cmp-slot { position: relative; border-radius: var(--radius-md); padding: var(--space-2); display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 196px; transition: box-shadow var(--dur-fast), border-color var(--dur-fast); }
+    .cmp-slot.playing { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .cmp-slot .num { position: absolute; top: 6px; left: 8px; font-size: 12px; font-weight: 700; color: var(--text-muted); }
+    .cmp-slot .nm { font-family: var(--font-serif); font-size: 17px; line-height: 22px; font-weight: 700; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 18px; }
+    .cmp-slot .load { width: 100%; display: flex; flex-direction: column; align-items: center; border-radius: var(--radius-sm); }
+    .cmp-slot .load:active { background: var(--surface-2); }
+    .cmp-slot .acts { display: flex; gap: 4px; }
+    .cmp-slot .acts .mc-iconbtn { width: 40px; height: 40px; }
+    .cmp-empty { border: 1.5px dashed var(--border-strong); background: transparent; box-shadow: none; justify-content: center; color: var(--text-muted); font-size: 14px; text-align: center; }
     .omit-tag { flex: none; margin-left: 8px; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--surface-2); color: var(--text-muted); font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; }
     #main-chord-display { font-family: var(--font-serif); font-size: 28px; line-height: 34px; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .name-card .mc-iconbtn { height: auto; border-radius: 0; border-left: 1px solid var(--border); color: var(--text-muted); width: 44px; }
@@ -484,6 +507,7 @@
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></symbol>
     <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
     <symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
     <symbol id="i-erase" viewBox="0 0 24 24"><path d="M20 20H9l-5-5 10-10 7 7-6 6"/><path d="m8 10 6 6"/></symbol>
   </svg>
 
@@ -527,11 +551,12 @@
                 <div id="main-diagram-container" role="region" aria-label="Interactive fretboard. Tap a fret to add a note, tap above the nut to toggle open or muted."></div>
               </div>
               <div class="card name-card">
+                <button id="btn-info" class="mc-iconbtn info-btn" aria-label="Why this name?" title="Why this name?"><svg class="mc-ico mc-ico-sm"><use href="#i-info"/></svg></button>
                 <button id="chord-name-btn" class="name-btn" title="Tap to hear the chord" aria-label="Play chord"><span id="main-chord-display">C</span><span id="main-chord-omit" class="omit-tag hidden"></span></button>
                 <button id="btn-clear" class="mc-iconbtn" aria-label="Clear the fretboard" title="Clear"><svg class="mc-ico mc-ico-sm"><use href="#i-erase"/></svg></button>
               </div>
               <div class="card alt-card">
-                <h2>Alternate Chords</h2>
+                <div class="alt-head"><h2>Alternate Chords</h2><button id="alt-all-btn" class="alt-all hidden" aria-label="All names for these notes">All ›</button></div>
                 <div id="alternate-chords-list"></div>
               </div>
             </div>
@@ -630,6 +655,9 @@
         <h2 class="mc-largetitle">Tools</h2>
         <p class="lt-sub">Theory and helpers for the chord on your fretboard.</p>
         <div class="mc-card" id="tools-chord-card"></div>
+
+        <div class="mc-section-label"><span>Compare</span><span style="display:flex;gap:2px"><button id="compare-play-btn" class="mc-btn mc-btn-text">▶ Play all</button><button id="compare-clear-btn" class="mc-btn mc-btn-text">Clear</button></span></div>
+        <div id="compare-grid" class="compare-grid"></div>
 
         <div class="mc-section-label"><span>Explore</span></div>
         <ul class="mc-list">
@@ -752,6 +780,14 @@
             </select>
           </div>
           <label class="set-row"><span class="lbl"><b>Solfège</b><span>Do Re Mi instead of C D E</span></span><span class="mc-switch"><input type="checkbox" id="solfege-toggle" /><span></span></span></label>
+          <div class="set-stack">
+            <div class="head"><b>Chord symbols</b><span class="small muted">Cmaj7 Cdim Cm or CΔ7 C° C−</span></div>
+            <div id="symbol-style-seg" class="seg" role="group" aria-label="Chord symbols"><button data-sym="letters">Letters</button><button data-sym="icons">Icons</button></div>
+          </div>
+          <div class="set-stack">
+            <div class="head"><b>Chord name on the main screen</b><span class="small muted">C7 or C Dominant 7th</span></div>
+            <div id="name-style-seg" class="seg" role="group" aria-label="Chord name style"><button data-nm="short">Short</button><button data-nm="detailed">Detailed</button></div>
+          </div>
         </div>
 
         <div class="mc-section-label"><span>Appearance</span></div>
@@ -778,7 +814,7 @@
 
         <div class="mc-section-label"><span>About</span></div>
         <div class="mc-card">
-          <div style="display:flex;justify-content:space-between;align-items:center"><b class="serif" style="font-size:18px">Chordilisor</b><span class="chip sm static">v2.1.0</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center"><b class="serif" style="font-size:18px">Chordilisor</b><span class="chip sm static">v2.2.0</span></div>
           <p class="small muted" style="margin-top:6px;font-size:14px;line-height:20px">Precision chord analyser with physically-modelled guitar sounds, playable-voicing search and a CAGED explorer. Built on Mobile Core.</p>
           <p class="small muted" style="margin-top:6px"><span id="about-sync-lbl">Settings saved on this device</span> · <a href="v1/" style="color:var(--accent-ink)">Open previous version (v1.8)</a></p>
         </div>
@@ -824,6 +860,25 @@
           <button data-strum="strum">↓ Down</button><button data-strum="strumUp">↑ Up</button><button data-strum="block">Block</button><button data-strum="arp">Arpeggio</button>
         </div>
         <p class="small muted" style="text-align:center">No sound on iPhone? Check the silent switch is off.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="chord-info-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="info-title">
+    <div class="mc-sheet">
+      <div class="mc-grabber"></div>
+      <div class="mc-sheet-head"><div style="flex:1;min-width:0"><h3 id="info-title" class="serif truncate">C</h3><p id="info-sub" class="truncate">C Major</p></div><button data-close="chord-info-modal" class="mc-iconbtn" aria-label="Close"><svg class="mc-ico"><use href="#i-x"/></svg></button></div>
+      <div class="mc-sheet-body">
+        <div id="info-why" class="info-why"></div>
+        <div id="info-warnings" class="warn-list"></div>
+        <div>
+          <div class="small muted" style="margin-bottom:6px;font-size:13px">All names for these notes · tap to use one</div>
+          <ul id="info-alts" class="mc-list" style="margin:0"></ul>
+        </div>
+        <div class="btn-row c2">
+          <button id="info-play-btn" class="mc-btn"><svg class="mc-ico" style="width:16px;height:16px"><use href="#i-play"/></svg>Play</button>
+          <button id="info-compare-btn" class="mc-btn mc-btn-primary">Add to compare</button>
+        </div>
       </div>
     </div>
   </div>
@@ -906,7 +961,7 @@
   /* ------------------------------------------------------------------
      1. NOTE NAMES & SPELLING
      ------------------------------------------------------------------ */
-  const APP_VERSION = '2.1.0';
+  const APP_VERSION = '2.2.0';
   const STORAGE_KEY = 'chordilisor.state.v1';
 
   const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -948,8 +1003,19 @@
   /** Display a note name, honouring the Solfège toggle */
   function fmtNote(name) { return AppState.useSolfege ? toSolfege(name) : name; }
 
+  /** Chord symbol in the chosen style: letters (maj7, dim, m) or icons (Δ7, °, −). Display only. */
+  function styleSymbol(sym) {
+    if (!sym || AppState.symbolStyle !== 'icons') return sym;
+    return sym.replace(/^mMaj/, '−Δ').replace(/^m7b5/, 'ø7').replace(/^dimMaj/, '°Δ').replace(/^dim/, '°')
+      .replace(/^aug/, '+').replace(/^maj/, 'Δ').replace(/^m(?!aj)/, '−');
+  }
+
   /** Display a stored chord name string (e.g. "C#m7/G#"), converting note letters if Solfège is on */
   function fmtChordString(str) {
+    if (AppState.symbolStyle === 'icons' && typeof parseChordSymbol === 'function') {
+      const sp = parseChordSymbol(String(str));
+      if (sp) str = sp.rootName + styleSymbol(sp.tmpl.symbol) + (sp.omit && sp.omit.length ? `(${sp.omit.map(o => 'no' + o).join(',')})` : '') + (sp.bassName ? '/' + sp.bassName : '');
+    }
     // typed form "C7(no5)" reads as "C7 (no 5)"
     str = String(str).replace(/\((no\d(?:,no\d)*)\)/, (m, g) => ' (' + g.replace(/no(\d)/g, 'no $1').replace(/,/g, ', ') + ')');
     if (!AppState.useSolfege) return str;
@@ -1133,6 +1199,9 @@
     useSolfege: false,
     wakeLockActive: true,
     positionOrder: 'common',
+    symbolStyle: 'letters',
+    nameStyle: 'short',
+    compare: [],
     frets: [-1, 3, 2, 0, 1, 0],
     baseFret: 1,
     favorites: [],
@@ -1150,7 +1219,7 @@
   };
 
   const PERSIST_KEYS = ['uiVersion', 'theme', 'tuning', 'capo', 'volume', 'visibleFrets', 'diagramNotes', 'dotLabel', 'lefty', 'playbackStyle', 'sound', 'reverb',
-    'spellingPref', 'useSolfege', 'wakeLockActive', 'positionOrder', 'frets', 'baseFret', 'favorites', 'history'];
+    'spellingPref', 'useSolfege', 'wakeLockActive', 'positionOrder', 'symbolStyle', 'nameStyle', 'compare', 'frets', 'baseFret', 'favorites', 'history'];
 
   let saveTimer = null;
   function flushSave() {
@@ -1187,6 +1256,10 @@
     if (!['auto', 'sharps', 'flats'].includes(AppState.spellingPref)) AppState.spellingPref = 'auto';
     if (!['common', 'caged'].includes(AppState.positionOrder)) AppState.positionOrder = 'common';
     if (!['note', 'finger', 'interval'].includes(AppState.dotLabel)) AppState.dotLabel = 'note';
+    if (!['letters', 'icons'].includes(AppState.symbolStyle)) AppState.symbolStyle = 'letters';
+    if (!['short', 'detailed'].includes(AppState.nameStyle)) AppState.nameStyle = 'short';
+    if (!Array.isArray(AppState.compare)) AppState.compare = [];
+    AppState.compare = AppState.compare.filter(e => e && typeof e.name === 'string' && Array.isArray(e.frets)).slice(0, 8);
     AppState.diagramNotes = AppState.dotLabel !== 'finger';
     ['diagramNotes', 'lefty', 'useSolfege', 'wakeLockActive'].forEach(k => { AppState[k] = !!AppState[k]; });
     if (!INSTRUMENT_TUNINGS[AppState.tuning]) AppState.tuning = 'standard';
@@ -1212,7 +1285,7 @@
      Kept per device: tuning, capo, volume, visible frets and the current fretboard.
      ------------------------------------------------------------------ */
   const THEMES = ['auto', 'white', 'black', 'softBlue', 'sage', 'sand'];
-  const SYNC_SETTING_KEYS = ['theme', 'sound', 'playbackStyle', 'reverb', 'dotLabel', 'lefty', 'spellingPref', 'useSolfege', 'wakeLockActive', 'positionOrder'];
+  const SYNC_SETTING_KEYS = ['theme', 'sound', 'playbackStyle', 'reverb', 'dotLabel', 'lefty', 'spellingPref', 'useSolfege', 'wakeLockActive', 'positionOrder', 'symbolStyle', 'nameStyle'];
   let applyingRemote = false;
   let resolveSyncReady;
 
@@ -1394,8 +1467,75 @@
     if (r.single) return fmtNote(r.rootName);
     if (r.interval) return r.intervalName;
     if (r.fallback) return `${fmtNote(r.rootName)} + ${r.others.map(fmtNote).join(' ')}`;
-    const base = fmtNote(r.rootName) + r.symbol;
+    const base = fmtNote(r.rootName) + styleSymbol(r.symbol);
     return r.isSlash ? `${base}/${fmtNote(r.bassName)}` : base;
+  }
+
+  /** Longer name for the main screen when "Detailed" is chosen: "C Dominant 7th / E" */
+  function detailedChordName(r) {
+    if (!r || !r.tmpl) return displayChordName(r);
+    return `${fmtNote(r.rootName)} ${r.quality}${r.isSlash ? ' / ' + fmtNote(r.bassName) : ''}`;
+  }
+
+  const DEGREE_WORDS = {
+    '1': 'root', '2': '2nd', 'b2': 'flat 2nd', '3': 'major 3rd', 'b3': 'minor 3rd', '4': '4th', '#4': 'sharp 4th', '5': '5th', 'b5': 'flat 5th', '#5': 'sharp 5th',
+    '6': '6th', 'b6': 'flat 6th', '7': 'major 7th', 'b7': 'minor 7th', 'bb7': 'diminished 7th', '9': '9th', 'b9': 'flat 9th', '#9': 'sharp 9th',
+    '11': '11th', '#11': 'sharp 11th', '13': '13th', 'b13': 'flat 13th'
+  };
+  const listWords = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
+
+  /** Plain-language reasons for a name, plus warnings worth showing apart from it */
+  function explainChord(r, playedPcs) {
+    const lines = [], warnings = [];
+    if (!r) return { lines, warnings };
+    const spelledBy = pc => { const f = r.formula && r.formula.find(x => x.pc === pc && x.note); return fmtNote(f ? f.note : simpleNoteName(pc)); };
+    const played = (playedPcs || []).map(spelledBy);
+    const name = `<b>${escapeHtml(displayChordName(r))}</b>`;
+    if (r.single) {
+      lines.push(`Only one note (${escapeHtml(fmtNote(r.rootName))}) is sounding. Add more notes to make a chord.`);
+      return { lines, warnings };
+    }
+    if (r.interval) {
+      lines.push(`Two notes, ${escapeHtml(fmtNote(r.rootName))} and ${escapeHtml(fmtNote(r.others[0]))}, a ${escapeHtml(r.intervalName.toLowerCase())} apart.`);
+      lines.push('Two notes make an interval, not a chord yet. Add a third note to get a chord name.');
+      return { lines, warnings };
+    }
+    if (r.fallback) {
+      lines.push(`No standard chord fits ${escapeHtml(listWords(played))}.`);
+      lines.push(`It's shown as the lowest note (${escapeHtml(fmtNote(r.rootName))}) plus the others, by interval.`);
+      warnings.push('No standard chord name for these notes');
+      return { lines, warnings };
+    }
+    const present = r.formula.filter(f => f.note).map(f => (f.degree === '1' ? `root ${fmtNote(f.note)}` : `${DEGREE_WORDS[f.degree] || f.degree} ${fmtNote(f.note)}`));
+    lines.push(`${escapeHtml(played.join(' '))} is ${name}: ${escapeHtml(listWords(present))}.`);
+    const missingNote = deg => { const f = r.formula.find(x => x.degree === deg || (deg === '3' && x.degree === 'b3')); return f ? fmtNote(f.spelled) : ''; };
+    if (r.omits.includes('5')) lines.push(`The 5th (${escapeHtml(missingNote('5'))}) is left out, which is normal for this chord and doesn't change its name.`);
+    if (r.omits.includes('3')) {
+      lines.push(`The 3rd (${escapeHtml(missingNote('3'))}) is left out, so the chord sounds open: neither clearly major nor minor.`);
+      warnings.push('No 3rd: neither major nor minor');
+    }
+    if (r.omits.includes('root')) {
+      lines.push(`The root (${escapeHtml(fmtNote(r.rootName))}) isn't played. The other notes imply it, which is common in jazz voicings.`);
+      warnings.push(`No root: the name assumes ${fmtNote(r.rootName)}`);
+    }
+    if (r.tmplId === '5') lines.push('A power chord has only the root and 5th, so it is neither major nor minor.');
+    if (/^sus|7sus|9sus|13sus|6sus|sus4b9/.test(r.tmplId)) lines.push('In a suspended chord the 3rd is replaced by a 2nd or 4th.');
+    if (r.isSlash) {
+      const bf = r.formula.find(f => f.pc === r.bassPitchClass);
+      const inv = !bf ? null : (bf.degree === '3' || bf.degree === 'b3') ? 'first inversion' : (bf.degree === '5' || bf.degree === 'b5' || bf.degree === '#5') ? 'second inversion' : (/7|6/.test(bf.degree)) ? 'third inversion' : null;
+      if (!bf) lines.push(`${escapeHtml(fmtNote(r.bassName))} in the bass isn't part of the chord, so it's written as a slash chord: ${name}.`);
+      else lines.push(`${escapeHtml(fmtNote(r.bassName))} is the lowest note, not the root, so it's written ${name}${inv ? ` (${inv})` : ''}.`);
+    }
+    const twins = (r.alternates || []).filter(a => !(a.omits || []).length && (r.score - a.score) <= 0.31);
+    const twin = twins[0];
+    if (twins.length >= 2 && (r.tmplId === 'aug' || r.tmplId === 'dim7')) {
+      lines.push(`This chord is symmetrical: its notes are evenly spaced, so any of them can be the root. ${name} is listed first because ${escapeHtml(fmtNote(r.rootName))} is the lowest note.`);
+      warnings.push(`Symmetrical: also ${twins.map(chordNameWithTags).join(', ')}`);
+    } else if (twin) {
+      lines.push(`These exact notes can also be called <b>${escapeHtml(chordNameWithTags(twin))}</b>. ${name} is listed first because ${r.isSlash ? 'it is the simpler chord' : `its root is the lowest note`}.`);
+      warnings.push(`Same notes also make ${chordNameWithTags(twin)}`);
+    }
+    return { lines, warnings };
   }
 
   /** Name plus left-out notes, e.g. "C7 (no 5)" — for lists, exports and sharing */
@@ -1515,7 +1655,7 @@
     const head = unique[0];
     const rest = unique.slice(1);
     const ordered = [head, ...rest.filter(r => !r.omits.includes('root')), ...rest.filter(r => r.omits.includes('root'))];
-    ordered[0].alternates = ordered.slice(1, 5);
+    ordered[0].alternates = ordered.slice(1, 9);
     return ordered;
   }
 
@@ -2179,7 +2319,7 @@
         const rel = new Set(pcs.map(p => mod12(p - ls.rootPc)));
         results.unshift(buildResult(ls.rootPc, ls.bassPc, tmpl, rel, 2, AppState.rootHint, ls.bassName));
       }
-      if (results.length) results[0].alternates = results.slice(1, 5);
+      if (results.length) results[0].alternates = results.slice(1, 9);
     }
 
     AppState.currentResult = results[0] || null;
@@ -2245,6 +2385,9 @@
 
     if (!r) {
       $('main-chord-omit').classList.add('hidden');
+      $('main-chord-display').classList.remove('long');
+      $('btn-info').classList.remove('warn');
+      $('alt-all-btn').classList.add('hidden');
       if (AppState.playedPcs.length) {
         nameEl.textContent = '?';
         addLine('No standard name', { muted: true });
@@ -2256,7 +2399,15 @@
       return;
     }
 
-    nameEl.textContent = displayChordName(r);
+    const longName = AppState.nameStyle === 'detailed' && r.tmpl;
+    nameEl.textContent = longName ? detailedChordName(r) : displayChordName(r);
+    nameEl.classList.toggle('long', !!longName);
+    const why = explainChord(r, AppState.playedPcs);
+    $('btn-info').classList.toggle('warn', why.warnings.length > 0);
+    $('btn-info').setAttribute('aria-label', why.warnings.length ? `Why this name? ${why.warnings.length} warning${why.warnings.length > 1 ? 's' : ''}` : 'Why this name?');
+    $('alt-all-btn').classList.toggle('hidden', !(r.alternates || []).length);
+    $('alt-all-btn').textContent = `All ${(r.alternates || []).length + 1} ›`;
+    if (isOpen('chord-info-modal')) renderChordInfo();
     const tag = $('main-chord-omit');
     tag.textContent = omitText(r);
     tag.classList.toggle('hidden', !omitText(r));
@@ -2264,16 +2415,122 @@
 
     const alts = r.alternates || [];
     if (alts.length) {
-      alts.slice(0, 2).forEach(alt => addLine(chordNameWithTags(alt), {
-        click: () => {
-          AppState.rootHint = { pc: alt.rootPitchClass, name: alt.rootName };
-          AppState.loadedSpec = { rootPc: alt.rootPitchClass, tmplId: alt.tmplId, bassPc: alt.bassPitchClass, bassName: alt.isSlash ? alt.bassName : null, sig: AppState.frets.join(',') };
-          analyzeAndRender();
-        }
-      }));
+      alts.slice(0, 2).forEach(alt => addLine(chordNameWithTags(alt), { click: () => useAlternateName(alt) }));
     } else {
       addLine(fullChordName(r), { muted: true, small: true });
     }
+  }
+
+  /** Rename the current shape with another reading of the same notes */
+  function useAlternateName(alt) {
+    AppState.rootHint = { pc: alt.rootPitchClass, name: alt.rootName };
+    AppState.loadedSpec = { rootPc: alt.rootPitchClass, tmplId: alt.tmplId, bassPc: alt.bassPitchClass, bassName: alt.isSlash ? alt.bassName : null, sig: AppState.frets.join(',') };
+    analyzeAndRender();
+  }
+
+  /* ---------- About this chord (why this name, warnings, every alternate name) ---------- */
+  function renderChordInfo() {
+    const r = AppState.currentResult;
+    $('info-title').textContent = r ? chordNameWithTags(r) : '—';
+    $('info-sub').textContent = r ? fullChordName(r) : 'Nothing on the fretboard';
+    const why = explainChord(r, AppState.playedPcs);
+    $('info-why').innerHTML = why.lines.length ? why.lines.map(l => `<p>${l}</p>`).join('') : '<p class="muted">Tap the fretboard or type a chord.</p>';
+    $('info-warnings').innerHTML = why.warnings.map(w => `<div class="warn-item"><span class="ico">!</span><span>${escapeHtml(w)}</span></div>`).join('');
+    const list = $('info-alts');
+    list.innerHTML = '';
+    const all = r && !r.single && !r.interval && !r.fallback ? [r, ...(r.alternates || [])] : [];
+    if (!all.length) list.innerHTML = `<li class="mc-empty">No other names</li>`;
+    all.forEach((a, i) => {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.className = 'mc-row';
+      b.style.minHeight = '56px';
+      b.innerHTML = `<span class="mc-row-main"><span class="mc-row-title serif">${escapeHtml(chordNameWithTags(a))}</span><span class="mc-row-sub">${escapeHtml(fullChordName(a))}</span></span>${i === 0 ? '<span class="mc-row-trail" style="color:var(--accent-ink);font-weight:600">Shown</span>' : '<span class="mc-row-trail">Use</span>'}`;
+      if (i > 0) b.onclick = () => { useAlternateName(a); showToast(`Now called ${chordNameWithTags(AppState.currentResult)}`); };
+      li.appendChild(b);
+      list.appendChild(li);
+    });
+  }
+  function openChordInfo() {
+    if (!AppState.currentResult) { showToast('Tap the fretboard or type a chord first'); return; }
+    renderChordInfo();
+    openModal('chord-info-modal');
+  }
+
+  /* ---------- Compare slots ---------- */
+  const compareLimit = () => (window.matchMedia('(min-width: 600px)').matches ? 8 : 4);
+
+  function addToCompare() {
+    const r = AppState.currentResult;
+    if (!r || !AppState.playedPcs.length) { showToast('Nothing on the fretboard to compare'); return; }
+    const sig = AppState.frets.join(',');
+    if (AppState.compare.some(e => e.tuning === AppState.tuning && e.capo === AppState.capo && e.frets.join(',') === sig)) { showToast('That shape is already in Compare'); return; }
+    if (AppState.compare.length >= compareLimit()) { showToast(`Compare is full (${compareLimit()}). Remove one first`, { action: 'Open', onAction: () => goTab('tools') }); return; }
+    const name = r.tmpl ? specNameOf(Object.assign(currentSpec(), {})) : r.canonicalName;
+    AppState.compare.push({ name, frets: AppState.frets.slice(), tuning: AppState.tuning, capo: AppState.capo });
+    saveState();
+    if (currentTab === 'tools') renderCompare();
+    showToast(`Added ${fmtChordString(name)} to Compare (${AppState.compare.length}/${compareLimit()})`, { action: 'View', onAction: () => { closeModal('chord-info-modal'); goTab('tools'); } });
+  }
+
+  let comparePlayTimers = [];
+  function playCompare() {
+    comparePlayTimers.forEach(clearTimeout); comparePlayTimers = [];
+    if (!AppState.compare.length) { showToast('Add chords to Compare first'); return; }
+    AppState.compare.forEach((e, i) => {
+      comparePlayTimers.push(setTimeout(() => {
+        document.querySelectorAll('.cmp-slot').forEach(el => el.classList.toggle('playing', el.dataset.idx === String(i)));
+        audio.playChord(midisFor(e.frets, e.tuning, e.capo), 'strum');
+      }, i * 1500));
+    });
+    comparePlayTimers.push(setTimeout(() => document.querySelectorAll('.cmp-slot').forEach(el => el.classList.remove('playing')), AppState.compare.length * 1500 + 600));
+  }
+
+  function renderCompare() {
+    const grid = $('compare-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    const slots = Math.max(compareLimit(), AppState.compare.length);
+    const keepMap = AppState.spellMap;
+    AppState.spellMap = null; // each slot spells its own notes
+    for (let i = 0; i < slots; i++) {
+      const e = AppState.compare[i];
+      const card = document.createElement('div');
+      if (!e) {
+        card.className = 'card cmp-slot cmp-empty';
+        card.innerHTML = i === AppState.compare.length
+          ? `<span>Slot ${i + 1}</span><button class="mc-btn mc-btn-sm" style="margin-top:6px">+ Add current chord</button>`
+          : `<span>Slot ${i + 1}</span>`;
+        const b = card.querySelector('button');
+        if (b) b.onclick = addToCompare;
+        grid.appendChild(card);
+        continue;
+      }
+      card.className = 'card cmp-slot';
+      card.dataset.idx = String(i);
+      const t = INSTRUMENT_TUNINGS[e.tuning] || INSTRUMENT_TUNINGS.standard;
+      card.innerHTML = `<span class="num">${i + 1}</span>
+        <button class="load" aria-label="Load ${escapeHtml(fmtChordString(e.name))}"><span class="nm">${escapeHtml(fmtChordString(e.name))}</span>
+        ${createFretboardSVG(e.frets, { width: 102, height: 114, baseFret: fitBaseFret(e.frets, AppState.visibleFrets), tuning: e.tuning, capo: e.capo })}
+        <span class="small muted truncate" style="max-width:100%">${escapeHtml(shapeCode(e.frets))}${e.tuning !== 'standard' ? ' · ' + escapeHtml(t.instrument) : ''}${e.capo ? ' · capo ' + e.capo : ''}</span></button>
+        <div class="acts"><button class="mc-iconbtn accent" aria-label="Play"><svg class="mc-ico mc-ico-sm"><use href="#i-play"/></svg></button><button class="mc-iconbtn" aria-label="Remove"><svg class="mc-ico mc-ico-sm"><use href="#i-x"/></svg></button></div>`;
+      card.querySelector('.load').onclick = () => {
+        if (e.tuning !== AppState.tuning) { AppState.tuning = e.tuning; voicingCache.clear(); syncControls(); }
+        if (e.capo !== AppState.capo) { AppState.capo = e.capo; syncControls(); }
+        loadSavedEntry(e);
+      };
+      const [playB, delB] = card.querySelectorAll('.acts .mc-iconbtn');
+      playB.onclick = () => audio.playChord(midisFor(e.frets, e.tuning, e.capo));
+      delB.onclick = () => {
+        const [removed] = AppState.compare.splice(i, 1);
+        saveState(); renderCompare();
+        showToast(`Removed ${fmtChordString(removed.name)} from Compare`, { action: 'Undo', onAction: () => { AppState.compare.splice(i, 0, removed); saveState(); renderCompare(); } });
+      };
+      grid.appendChild(card);
+    }
+    AppState.spellMap = keepMap;
+    $('compare-play-btn').classList.toggle('hidden', !AppState.compare.length);
+    $('compare-clear-btn').classList.toggle('hidden', !AppState.compare.length);
   }
 
   function renderHeaderBadge() {
@@ -2490,6 +2747,8 @@
     } else if (sameSetup) {
       AppState.rootHint = null; AppState.loadedSpec = null;
       setFrets(entry.frets); analyzeAndRender(); ok = true;
+    } else {
+      showToast(`Saved on ${(INSTRUMENT_TUNINGS[entry.tuning] || {}).name || 'another tuning'}${entry.capo ? ' with capo ' + entry.capo : ''}: switch to that to load it`);
     }
     if (ok) goTab('chord');
   }
@@ -2750,7 +3009,7 @@
     const quals = $('side-quality-chips'); quals.innerHTML = '';
     QUICK_QUALITIES.forEach(id => {
       const tmpl = TEMPLATE_BY_ID[id];
-      quals.appendChild(chipEl(id === 'maj' ? 'Major' : tmpl.symbol, id === curQ, () => loadChordSpec(makeSpec(curRoot, id))));
+      quals.appendChild(chipEl(id === 'maj' ? 'Major' : styleSymbol(tmpl.symbol), id === curQ, () => loadChordSpec(makeSpec(curRoot, id))));
     });
     const win = `${AppState.baseFret}–${AppState.baseFret + AppState.visibleFrets - 1}`;
     $('side-neck-info').textContent = `${shapeCode(AppState.frets)} · diagram shows frets ${win}`;
@@ -2902,6 +3161,8 @@
     $('visible-frets-range').value = AppState.visibleFrets;
     $('visible-frets-lbl').textContent = `${AppState.visibleFrets} frets`;
     syncSeg($('settings-dot-seg'), 'dot', AppState.dotLabel);
+    syncSeg($('symbol-style-seg'), 'sym', AppState.symbolStyle);
+    syncSeg($('name-style-seg'), 'nm', AppState.nameStyle);
     $('lefty-toggle').checked = AppState.lefty;
     $('tuning-select').value = AppState.tuning;
     $('playback-style-select').value = AppState.playbackStyle;
@@ -3065,6 +3326,7 @@
   function emptyLi(text) { const li = document.createElement('li'); li.className = 'mc-empty'; li.textContent = text; return li; }
 
   function renderTools() {
+    renderCompare();
     const chord = AppState.currentResult;
     const card = $('tools-chord-card');
     const subs = $('tools-subs-list'), capoEl = $('tools-capo-list'), scalesEl = $('tools-scales-list');
@@ -3592,6 +3854,26 @@
       if (notes.length < 2) { showToast('Select at least two keys'); return; }
       if (loadPitchClasses(notes.map(mod12), mod12(notes[0]), null)) { closeModal('piano-modal'); goTab('chord'); }
     });
+
+    // About this chord, name styles, compare
+    $('btn-info').addEventListener('click', openChordInfo);
+    $('alt-all-btn').addEventListener('click', openChordInfo);
+    $('info-play-btn').addEventListener('click', () => playFretboard());
+    $('info-compare-btn').addEventListener('click', addToCompare);
+    $('compare-play-btn').addEventListener('click', playCompare);
+    $('compare-clear-btn').addEventListener('click', () => {
+      const before = AppState.compare.slice();
+      AppState.compare = []; saveState(); renderCompare();
+      showToast('Compare cleared', { action: 'Undo', onAction: () => { AppState.compare = before; saveState(); renderCompare(); } });
+    });
+    document.querySelectorAll('#symbol-style-seg [data-sym]').forEach(b => b.addEventListener('click', () => {
+      AppState.symbolStyle = b.dataset.sym; syncSeg($('symbol-style-seg'), 'sym', AppState.symbolStyle);
+      analyzeAndRender(); saveState();
+    }));
+    document.querySelectorAll('#name-style-seg [data-nm]').forEach(b => b.addEventListener('click', () => {
+      AppState.nameStyle = b.dataset.nm; syncSeg($('name-style-seg'), 'nm', AppState.nameStyle);
+      analyzeAndRender(); saveState();
+    }));
 
     // Sound sheet
     document.querySelectorAll('#sound-strum-row [data-strum]').forEach(b => b.addEventListener('click', () => setStrumStyle(b.dataset.strum)));

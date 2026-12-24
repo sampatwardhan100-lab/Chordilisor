@@ -1,5 +1,5 @@
 // Chordilisor service worker: the app opens offline after the first visit.
-const VERSION = 'chordilisor-v2.1.0';
+const VERSION = 'chordilisor-v2.2.0';
 const SHELL = ['./', './index.html', './manifest.json', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 const FIREBASE_SDK = ['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js'].map(f => `https://www.gstatic.com/firebasejs/13.3.0/${f}`);
 const SCOPE_PATH = new URL('./', self.location).pathname;

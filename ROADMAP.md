@@ -1,6 +1,6 @@
 # Chordilisor roadmap: as good as Oolimo, then better
 
-Written 24 Dec 2026 against **v2.0.0**. **Phase 1 shipped in v2.1.0** (24 Dec 2026). The gaps below come from reading the code and running the app's own chord engine on test chords. Tick items off as they ship.
+Written 24 Dec 2026 against **v2.0.0**. **Phase 1 shipped in v2.1.0, Phase 2 in v2.2.0** (24 Dec 2026). The gaps below come from reading the code and running the app's own chord engine on test chords. Tick items off as they ship.
 
 **Goal:** tap any shape and get the name a good guitarist would give it, with a clear reason, faster than anywhere else. Keep the current layout and keep it uncluttered.
 
@@ -74,12 +74,14 @@ Oolimo's column comes from the text of its analyser web page, not from hands-on 
 
 ## Phase 2: explain and compare
 
-- [ ] **Why this name?** Tap the name for one or two plain sentences: "C E Bb is C7. The 5th (G) is left out, which is normal."
-- [ ] **Warnings**, shown apart from the name: no 3rd so neither major nor minor, no root, more than one equal name.
-- [ ] **Symbol style** setting: letters (maj7, dim, m) or icons (Δ, °, −).
-- [ ] **Name style** setting: short or detailed.
-- [ ] **Compare:** hold shapes in slots and play them one after the other. Start with 4 on a phone.
-- [ ] Show all alternate names. The engine keeps four but the main screen shows two.
+- [x] **Why this name?** Tap the ⓘ beside the name (tapping the name still plays it) for plain sentences: "C E Bb is C7: root C, major 3rd E and minor 7th Bb. The 5th (G) is left out, which is normal."
+- [x] **Warnings**, shown apart from the name: no 3rd so neither major nor minor, no root, same notes make another chord, symmetrical chords, no standard name. The ⓘ turns orange when there is one.
+- [x] **Symbol style** setting: letters (maj7, dim, m) or icons (Δ, °, −, ø, +). Display only: saved names keep letters so they always load.
+- [x] **Name style** setting: short (C7) or detailed (C Dominant 7th).
+- [x] **Compare:** slots in Tools, 4 on a phone and 8 on iPad or Mac. Add from the ⓘ sheet or an empty slot; tap to load, ▶ to play one, **Play all** plays them in order, remove has Undo.
+- [x] Show all alternate names: the engine now keeps up to eight; "All ›" on the Alternate Chords card opens the full list, and tapping one renames the shape.
+
+**Later, from Phase 2:** compare slots live on this device only (not synced yet). Detailed names wrap to two lines on a phone.
 
 ## Phase 3: better voicings
 

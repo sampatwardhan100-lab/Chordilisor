@@ -10,7 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Chordilisor">
-  <title>Chordilisor - Precision Chord Analyser v2.3.0</title>
+  <title>Chordilisor - Precision Chord Analyser v2.4.0</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -366,6 +366,37 @@
     .cmp-slot .acts { display: flex; gap: 4px; }
     .cmp-slot .acts .mc-iconbtn { width: 40px; height: 40px; }
     .cmp-empty { border: 1.5px dashed var(--border-strong); background: transparent; box-shadow: none; justify-content: center; color: var(--text-muted); font-size: 14px; text-align: center; }
+    .listen-big { font-family: var(--font-serif); font-size: 44px; line-height: 52px; font-weight: 700; text-align: center; min-height: 52px; }
+    .listen-sub { text-align: center; font-size: 14px; line-height: 20px; color: var(--text-muted); min-height: 20px; }
+    .listen-meter { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+    .listen-meter > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 80ms linear; }
+    .cents-bar { position: relative; height: 24px; border-radius: 12px; background: var(--surface-2); }
+    .cents-bar::before { content: ""; position: absolute; left: 50%; top: 3px; bottom: 3px; width: 2px; margin-left: -1px; background: var(--border-strong); }
+    .cents-bar > i { position: absolute; top: 4px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--accent); left: 50%; transition: left 90ms linear; }
+    .chroma { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; align-items: end; height: 56px; }
+    .chroma > span { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; font-size: 11px; color: var(--text-muted); }
+    .chroma > span > i { display: block; width: 100%; border-radius: 3px 3px 0 0; background: var(--accent-soft); min-height: 2px; }
+    .chroma > span.on > i { background: var(--accent); }
+    .chroma > span.on { color: var(--text-main); font-weight: 700; }
+    .str-row { display: grid; grid-template-columns: 64px 1fr 1fr; gap: var(--space-2); align-items: center; }
+    .str-row .lbl { font-size: 14px; color: var(--text-muted); }
+    .str-row select { min-height: 44px; }
+    .sound-status { text-align: center; font-size: 13px; line-height: 18px; color: var(--text-muted); }
+    .sound-status.ok { color: var(--accent-ink); }
+    #print-area { display: none; }
+    @media print {
+      @page { margin: 12mm; }
+      body.printing > *:not(#print-area) { display: none !important; }
+      body.printing #print-area { display: block; color: #111; background: #fff; }
+      body.printing, html:has(body.printing) { background: #fff !important; }
+    }
+    #print-area h1 { font-family: var(--font-serif); font-size: 22pt; margin: 0 0 2mm; }
+    #print-area .pmeta { font-size: 10pt; color: #555; margin-bottom: 6mm; }
+    #print-area .pgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5mm 4mm; }
+    #print-area .pcard { break-inside: avoid; text-align: center; border: 0.3mm solid #ccc; border-radius: 3mm; padding: 2mm 1mm 3mm; }
+    #print-area .pcard b { display: block; font-family: var(--font-serif); font-size: 15pt; }
+    #print-area .pcard small { display: block; font-size: 9pt; color: #555; }
+    #print-area .pfoot { margin-top: 8mm; font-size: 8pt; color: #888; text-align: center; }
     .omit-tag { flex: none; margin-left: 8px; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--surface-2); color: var(--text-muted); font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; }
     #main-chord-display { font-family: var(--font-serif); font-size: 28px; line-height: 34px; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .name-card .mc-iconbtn { height: auto; border-radius: 0; border-left: 1px solid var(--border); color: var(--text-muted); width: 44px; }
@@ -643,7 +674,7 @@
       <div class="screen-pad">
         <h2 class="mc-largetitle">Saved</h2>
         <p class="lt-sub">Tap to load. Swipe left to remove.</p>
-        <div class="mc-section-label"><span>Favourites</span><button id="clear-favs-btn" class="mc-btn mc-btn-text">Clear all</button></div>
+        <div class="mc-section-label"><span>Favourites</span><span style="display:flex;gap:2px"><button id="print-favs-btn" class="mc-btn mc-btn-text">Print / PDF</button><button id="clear-favs-btn" class="mc-btn mc-btn-text">Clear all</button></span></div>
         <ul id="favorites-list" class="mc-list"></ul>
         <div class="mc-section-label"><span>Recent</span><button id="clear-history-btn" class="mc-btn mc-btn-text">Clear</button></div>
         <ul id="history-list" class="mc-list"></ul>
@@ -667,7 +698,8 @@
           <li><button class="mc-row" id="tool-caged"><span class="mc-row-lead" style="color:var(--caged)">C</span><span class="mc-row-main"><span class="mc-row-title">CAGED explorer</span><span class="mc-row-sub">Five interlocking shapes up the neck</span></span><svg class="mc-ico mc-ico-sm muted"><use href="#i-chev"/></svg></button></li>
           <li><button class="mc-row" id="tool-transpose"><span class="mc-row-lead">±</span><span class="mc-row-main"><span class="mc-row-title">Transpose</span><span class="mc-row-sub">Shift the chord up or down</span></span><svg class="mc-ico mc-ico-sm muted"><use href="#i-chev"/></svg></button></li>
           <li><button class="mc-row" id="tool-neck"><span class="mc-row-lead">15</span><span class="mc-row-main"><span class="mc-row-title">Full neck</span><span class="mc-row-sub">Edit all 15 frets, pluck single strings</span></span><svg class="mc-ico mc-ico-sm muted"><use href="#i-chev"/></svg></button></li>
-          <li><button class="mc-row" id="tool-piano"><span class="mc-row-lead">🎹</span><span class="mc-row-main"><span class="mc-row-title">Piano input</span><span class="mc-row-sub">Build a chord on a 2-octave keyboard</span></span><svg class="mc-ico mc-ico-sm muted"><use href="#i-chev"/></svg></button></li>
+          <li><button class="mc-row" id="tool-piano"><span class="mc-row-lead">🎹</span><span class="mc-row-main"><span class="mc-row-title">Piano &amp; MIDI keyboard</span><span class="mc-row-sub">Tap keys, or play a USB / Bluetooth keyboard</span></span><svg class="mc-ico mc-ico-sm muted"><use href="#i-chev"/></svg></button></li>
+          <li><button class="mc-row" id="tool-listen"><span class="mc-row-lead">🎤</span><span class="mc-row-main"><span class="mc-row-title">Listen <span class="small muted">beta</span></span><span class="mc-row-sub">Play a note or chord into the mic</span></span><svg class="mc-ico mc-ico-sm muted"><use href="#i-chev"/></svg></button></li>
         </ul>
 
         <div class="mc-section-label"><span>Substitutions</span></div>
@@ -685,6 +717,7 @@
           <button id="export-png-btn" class="mc-btn"><span>🖼️</span>PNG</button>
           <button id="export-midi-btn" class="mc-btn"><span>🎼</span>MIDI</button>
         </div>
+        <div style="padding:var(--space-2) var(--space-4) 0"><button id="export-pdf-btn" class="mc-btn" style="width:100%"><span>📄</span>Chord sheet (PDF / print)</button></div>
       </div>
     </section>
 
@@ -749,7 +782,10 @@
               <option value="ukulele">Ukulele: Standard (G C E A)</option>
               <option value="bass">Bass: Standard 4-string (E A D G)</option>
               <option value="mandolin">Mandolin: Standard (G D A E)</option>
+              <optgroup id="custom-tunings-group" label="Your tunings"></optgroup>
+              <option value="__new">＋ New custom tuning…</option>
             </select>
+            <div id="custom-tuning-actions" class="btn-row c2 hidden"><button id="tuning-edit-btn" class="mc-btn mc-btn-sm">Edit tuning</button><button id="tuning-del-btn" class="mc-btn mc-btn-sm">Delete</button></div>
           </div>
           <div class="set-stack"><div class="head"><b>Capo</b><span id="capo-value-lbl" class="val">None</span></div><input id="capo-slider" type="range" min="0" max="9" value="0" aria-label="Capo fret" /></div>
         </div>
@@ -817,9 +853,10 @@
 
         <div class="mc-section-label"><span>About</span></div>
         <div class="mc-card">
-          <div style="display:flex;justify-content:space-between;align-items:center"><b class="serif" style="font-size:18px">Chordilisor</b><span class="chip sm static">v2.3.0</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center"><b class="serif" style="font-size:18px">Chordilisor</b><span class="chip sm static">v2.4.0</span></div>
           <p class="small muted" style="margin-top:6px;font-size:14px;line-height:20px">Precision chord analyser with physically-modelled guitar sounds, playable-voicing search and a CAGED explorer. Built on Mobile Core.</p>
           <p class="small muted" style="margin-top:6px"><span id="about-sync-lbl">Settings saved on this device</span> · <a href="v1/" style="color:var(--accent-ink)">Open previous version (v1.8)</a></p>
+          <p class="small muted" style="margin-top:6px">Recorded sounds: MusyngKite and FluidR3 GM soundfonts via the midi-js-soundfonts project (CC BY-SA 3.0 / MIT).</p>
         </div>
       </div>
     </section>
@@ -847,7 +884,8 @@
         <ul class="mc-list">
           <li><button data-input-mode="fretboard" class="mode-select-btn mc-row"><span class="mc-row-lead">🎸</span><span class="mc-row-main"><span class="mc-row-title">Fretboard</span><span class="mc-row-sub">Tap notes on the main diagram</span></span><span class="mc-row-trail" style="color:var(--accent-ink);font-weight:600">Active</span></button></li>
           <li><button data-input-mode="neck" class="mode-select-btn mc-row"><span class="mc-row-lead">15</span><span class="mc-row-main"><span class="mc-row-title">Full neck (15 frets)</span><span class="mc-row-sub">Edit anywhere, pluck single strings</span></span><svg class="mc-ico mc-ico-sm muted"><use href="#i-chev"/></svg></button></li>
-          <li><button data-input-mode="piano" class="mode-select-btn mc-row"><span class="mc-row-lead">🎹</span><span class="mc-row-main"><span class="mc-row-title">Piano keyboard</span><span class="mc-row-sub">2-octave interactive keys</span></span><svg class="mc-ico mc-ico-sm muted"><use href="#i-chev"/></svg></button></li>
+          <li><button data-input-mode="listen" class="mode-select-btn mc-row"><span class="mc-row-lead">🎤</span><span class="mc-row-main"><span class="mc-row-title">Listen (mic)</span><span class="mc-row-sub">Play your guitar and Chordilisor names it</span></span><svg class="mc-ico mc-ico-sm muted"><use href="#i-chev"/></svg></button></li>
+          <li><button data-input-mode="piano" class="mode-select-btn mc-row"><span class="mc-row-lead">🎹</span><span class="mc-row-main"><span class="mc-row-title">Piano / MIDI keyboard</span><span class="mc-row-sub">On-screen keys or a real keyboard</span></span><svg class="mc-ico mc-ico-sm muted"><use href="#i-chev"/></svg></button></li>
         </ul>
       </div>
     </div>
@@ -858,11 +896,60 @@
       <div class="mc-grabber"></div>
       <div class="mc-sheet-head"><div style="flex:1"><h3 id="sound-title">Guitar sounds</h3><p>Tap a sound to hear it on the current chord</p></div><button data-close="sound-modal" class="mc-iconbtn" aria-label="Close"><svg class="mc-ico"><use href="#i-x"/></svg></button></div>
       <div class="mc-sheet-body">
+        <div id="sound-engine-seg" class="seg" role="group" aria-label="Sound type"><button data-engine="samples">Recorded guitars</button><button data-engine="synth">Synth</button></div>
+        <p id="sound-status" class="sound-status"></p>
         <div id="sound-list" class="sound-grid"></div>
         <div id="sound-strum-row" class="seg" role="group" aria-label="Strum style">
           <button data-strum="strum">↓ Down</button><button data-strum="strumUp">↑ Up</button><button data-strum="block">Block</button><button data-strum="arp">Arpeggio</button>
         </div>
         <p class="small muted" style="text-align:center">No sound on iPhone? Check the silent switch is off.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="listen-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="listen-title">
+    <div class="mc-sheet">
+      <div class="mc-grabber"></div>
+      <div class="mc-sheet-head"><div style="flex:1"><h3 id="listen-title">Listen <span class="small muted">beta</span></h3><p>Play close to the mic, one strum at a time</p></div><button data-close="listen-modal" class="mc-iconbtn" aria-label="Close"><svg class="mc-ico"><use href="#i-x"/></svg></button></div>
+      <div class="mc-sheet-body">
+        <div id="listen-mode-seg" class="seg" role="group" aria-label="What to listen for"><button data-lm="chord">Chord</button><button data-lm="note">Single note</button></div>
+        <div id="listen-big" class="listen-big">—</div>
+        <div id="listen-sub" class="listen-sub">Tap Start and allow the microphone</div>
+        <div id="listen-cents" class="cents-bar hidden" aria-hidden="true"><i></i></div>
+        <div id="listen-chroma" class="chroma" aria-hidden="true"></div>
+        <div class="listen-meter" aria-hidden="true"><i id="listen-level"></i></div>
+        <div class="btn-row c2">
+          <button id="listen-toggle-btn" class="mc-btn">Start</button>
+          <button id="listen-use-btn" class="mc-btn mc-btn-primary" disabled>Use this chord</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tuning-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="tuning-title">
+    <div class="mc-sheet">
+      <div class="mc-grabber"></div>
+      <div class="mc-sheet-head"><div style="flex:1"><h3 id="tuning-title">Custom tuning</h3><p>Lowest string at the top</p></div><button data-close="tuning-modal" class="mc-iconbtn" aria-label="Close"><svg class="mc-ico"><use href="#i-x"/></svg></button></div>
+      <div class="mc-sheet-body">
+        <input id="tuning-name" class="mc-input" maxlength="28" placeholder="Name, e.g. Open D" aria-label="Tuning name" />
+        <select id="tuning-inst" class="mc-select" aria-label="Instrument"><option>Guitar</option><option>Bass</option><option>Ukulele</option><option>Mandolin</option></select>
+        <div id="tuning-count-seg" class="seg" role="group" aria-label="Number of strings"><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button><button data-n="7">7</button></div>
+        <div id="tuning-strings" style="display:flex;flex-direction:column;gap:6px"></div>
+        <div class="btn-row c2">
+          <button id="tuning-hear-btn" class="mc-btn">▶ Hear strings</button>
+          <button id="tuning-save-btn" class="mc-btn mc-btn-primary">Save tuning</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="print-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="print-title">
+    <div class="mc-sheet">
+      <div class="mc-grabber"></div>
+      <div class="mc-sheet-head"><div style="flex:1"><h3 id="print-title">Chord sheet</h3><p>Print it, or choose "Save as PDF" in the print dialog</p></div><button data-close="print-modal" class="mc-iconbtn" aria-label="Close"><svg class="mc-ico"><use href="#i-x"/></svg></button></div>
+      <div class="mc-sheet-body">
+        <ul id="print-options" class="mc-list" style="margin:0"></ul>
+        <p class="small muted" style="text-align:center">On iPhone and iPad: in the print screen, tap Share to save it as a PDF.</p>
       </div>
     </div>
   </div>
@@ -924,6 +1011,7 @@
       <div class="mc-grabber"></div>
       <div class="mc-sheet-head"><div style="flex:1"><h3 id="piano-title">Piano keyboard</h3><p>Tap keys to build a chord. The lowest key is the bass.</p></div><button data-close="piano-modal" class="mc-iconbtn" aria-label="Close"><svg class="mc-ico"><use href="#i-x"/></svg></button></div>
       <div class="mc-sheet-body">
+        <div class="set-row" style="padding:0;min-height:44px"><span id="midi-status" class="small muted" style="flex:1">Got a MIDI keyboard? Plug it in (USB or Bluetooth).</span><button id="midi-connect-btn" class="mc-btn mc-btn-sm">Connect</button></div>
         <div class="preview-box"><span id="piano-notes-lbl" class="small muted" style="font-size:14px">No keys selected</span><span id="piano-chord-lbl" class="nm">—</span></div>
         <div id="piano-keys" role="group" aria-label="Piano keys C3 to B4"></div>
         <div class="btn-row c3">
@@ -952,6 +1040,7 @@
   </div>
 
   <!-- Toast -->
+  <div id="print-area" aria-hidden="true"></div>
   <div id="toast" class="mc-toast" role="status" aria-live="polite"><span id="toast-text"></span><button id="toast-action" class="hidden"></button></div>
   <canvas id="export-canvas" class="hidden"></canvas>
 
@@ -964,7 +1053,7 @@
   /* ------------------------------------------------------------------
      1. NOTE NAMES & SPELLING
      ------------------------------------------------------------------ */
-  const APP_VERSION = '2.3.0';
+  const APP_VERSION = '2.4.0';
   const STORAGE_KEY = 'chordilisor.state.v1';
 
   const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -1205,6 +1294,8 @@
     symbolStyle: 'letters',
     nameStyle: 'short',
     compare: [],
+    soundEngine: 'samples',
+    customTunings: [],
     frets: [-1, 3, 2, 0, 1, 0],
     baseFret: 1,
     favorites: [],
@@ -1223,7 +1314,7 @@
 
   const POSITION_FILTERS = ['common', 'shells', 'triads', 'drop2', 'drop3', 'caged'];
   const PERSIST_KEYS = ['uiVersion', 'theme', 'tuning', 'capo', 'volume', 'visibleFrets', 'diagramNotes', 'dotLabel', 'lefty', 'playbackStyle', 'sound', 'reverb',
-    'spellingPref', 'useSolfege', 'wakeLockActive', 'positionOrder', 'symbolStyle', 'nameStyle', 'compare', 'frets', 'baseFret', 'favorites', 'history'];
+    'spellingPref', 'useSolfege', 'wakeLockActive', 'positionOrder', 'symbolStyle', 'nameStyle', 'compare', 'soundEngine', 'customTunings', 'frets', 'baseFret', 'favorites', 'history'];
 
   let saveTimer = null;
   function flushSave() {
@@ -1255,7 +1346,20 @@
     sanitizeState();
   }
 
+  /** Custom tunings live in AppState and are registered as ordinary tunings (ids start with "c_") */
+  function registerCustomTunings() {
+    Object.keys(INSTRUMENT_TUNINGS).forEach(k => { if (k.startsWith('c_')) delete INSTRUMENT_TUNINGS[k]; });
+    if (!Array.isArray(AppState.customTunings)) AppState.customTunings = [];
+    AppState.customTunings = AppState.customTunings.filter(t => t && /^c_\w+$/.test(t.id) && Array.isArray(t.midis) && t.midis.length >= 3 && t.midis.length <= 7
+      && t.midis.every(m => Number.isInteger(m) && m >= 23 && m <= 84)).slice(0, 30);
+    AppState.customTunings.forEach(t => {
+      INSTRUMENT_TUNINGS[t.id] = { name: String(t.name || 'Custom').slice(0, 28), instrument: ['Guitar', 'Bass', 'Ukulele', 'Mandolin'].includes(t.instrument) ? t.instrument : 'Guitar', midis: t.midis.slice(), custom: true };
+    });
+  }
+
   function sanitizeState() {
+    registerCustomTunings();
+    if (!['samples', 'synth'].includes(AppState.soundEngine)) AppState.soundEngine = 'samples';
     if (!THEMES.includes(AppState.theme)) AppState.theme = 'white';
     if (!['auto', 'sharps', 'flats'].includes(AppState.spellingPref)) AppState.spellingPref = 'auto';
     if (!POSITION_FILTERS.includes(AppState.positionOrder)) AppState.positionOrder = 'common';
@@ -1289,7 +1393,7 @@
      Kept per device: tuning, capo, volume, visible frets and the current fretboard.
      ------------------------------------------------------------------ */
   const THEMES = ['auto', 'white', 'black', 'softBlue', 'sage', 'sand'];
-  const SYNC_SETTING_KEYS = ['theme', 'sound', 'playbackStyle', 'reverb', 'dotLabel', 'lefty', 'spellingPref', 'useSolfege', 'wakeLockActive', 'positionOrder', 'symbolStyle', 'nameStyle'];
+  const SYNC_SETTING_KEYS = ['theme', 'sound', 'playbackStyle', 'reverb', 'dotLabel', 'lefty', 'spellingPref', 'useSolfege', 'wakeLockActive', 'positionOrder', 'symbolStyle', 'nameStyle', 'soundEngine', 'customTunings'];
   let applyingRemote = false;
   let resolveSyncReady;
 
@@ -2020,6 +2124,71 @@
   };
   const AUTO_SOUND = { Guitar: 'steel', Ukulele: 'uke', Mandolin: 'mando', Bass: 'bass' };
 
+  // Recorded instruments (MusyngKite soundfont, CC BY-SA 3.0, with FluidR3 GM as a fallback), one file per note.
+  // Each preset may name a recording; the synth plays anything that hasn't downloaded yet.
+  Object.assign(SOUND_PRESETS.steel,  { sample: 'acoustic_guitar_steel', sEq: [[180, 1, -1], [3200, 1, 1.5]] });
+  Object.assign(SOUND_PRESETS.twelve, { sample: 'acoustic_guitar_steel', sEq: [[3500, 1, 2]] });
+  Object.assign(SOUND_PRESETS.nylon,  { sample: 'acoustic_guitar_nylon', sEq: [[120, 1, 1]] });
+  Object.assign(SOUND_PRESETS.jazz,   { sample: 'electric_guitar_jazz', sEq: [[200, 1, 1.5]] });
+  Object.assign(SOUND_PRESETS.clean,  { sample: 'electric_guitar_clean', sEq: [[2500, 1, 1]] });
+  Object.assign(SOUND_PRESETS.crunch, { sample: 'overdriven_guitar', sLevel: 0.8 });
+  Object.assign(SOUND_PRESETS.lead,   { sample: 'distortion_guitar', sLevel: 0.7 });
+  Object.assign(SOUND_PRESETS.palm,   { sample: 'electric_guitar_muted', sLevel: 1.1 });
+  Object.assign(SOUND_PRESETS.uke,    { sample: 'acoustic_guitar_nylon', sEq: [[250, 1, -4], [1500, 1, 2], [4000, 1, 2]], sHp: 160 });
+  Object.assign(SOUND_PRESETS.mando,  { sample: 'acoustic_guitar_steel', sEq: [[300, 1, -4], [2500, 1, 3], [5000, 1, 2]], sHp: 200 });
+  Object.assign(SOUND_PRESETS.bass,   { sample: 'electric_bass_finger', sHp: 30 });
+
+  const SAMPLE_BASES = ['https://gleitz.github.io/midi-js-soundfonts/MusyngKite/', 'https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/'];
+  const FLAT_NOTE_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+  const sampleFileName = m => FLAT_NOTE_NAMES[m % 12] + (Math.floor(m / 12) - 1);
+
+  class SampleBank {
+    constructor() { this.bufs = new Map(); this.pending = new Map(); this.failed = new Set(); this.onchange = null; this.queue = []; this.active = 0; }
+    k(inst, m) { return inst + '|' + m; }
+    has(inst, m) { return this.bufs.has(this.k(inst, m)); }
+    get(inst, m) { return this.bufs.get(this.k(inst, m)); }
+    decode(ctx, ab) { return new Promise((res, rej) => { const pr = ctx.decodeAudioData(ab, res, rej); if (pr && pr.then) pr.then(res, rej); }); }
+    async fetchOne(ctx, inst, m) {
+      for (const base of SAMPLE_BASES) {
+        try {
+          const r = await fetch(`${base}${inst}-mp3/${sampleFileName(m)}.mp3`, { mode: 'cors' });
+          if (!r.ok) continue;
+          return await this.decode(ctx, await r.arrayBuffer());
+        } catch (e) { /* try the next source */ }
+      }
+      throw new Error('no sample');
+    }
+    pump(ctx) {
+      while (this.active < 6 && this.queue.length) {
+        const [inst, m] = this.queue.shift();
+        const key = this.k(inst, m);
+        if (this.bufs.has(key) || this.failed.has(key)) { this.pending.delete(key); continue; }
+        this.active++;
+        this.fetchOne(ctx, inst, m).then(buf => this.bufs.set(key, buf), () => this.failed.add(key)).finally(() => {
+          this.active--; this.pending.delete(key);
+          if (this.onchange) this.onchange();
+          this.pump(ctx);
+        });
+      }
+    }
+    want(ctx, inst, midis) {
+      if (!ctx) return;
+      midis.forEach(m => {
+        const key = this.k(inst, m);
+        if (m < 21 || m > 108 || this.bufs.has(key) || this.failed.has(key) || this.pending.has(key)) return;
+        this.pending.set(key, true);
+        this.queue.push([inst, m]);
+      });
+      this.pump(ctx);
+    }
+    count(inst, midis) {
+      let done = 0, failed = 0;
+      midis.forEach(m => { if (this.has(inst, m)) done++; else if (this.failed.has(this.k(inst, m))) failed++; });
+      return { done, failed, total: midis.length };
+    }
+  }
+  const sampleBank = new SampleBank();
+
   class GuitarSynth {
     constructor() {
       this.ctx = null;
@@ -2145,6 +2314,89 @@
       return p;
     }
 
+    /** Light tone chain for recorded sounds (the recordings already carry body, amp and drive) */
+    ensureSampleBus(key) {
+      if (this.sBus && this.sBusKey === key) return this.sBus;
+      const p = SOUND_PRESETS[key], ctx = this.ctx;
+      const input = ctx.createGain();
+      let node = input;
+      const link = n => { node.connect(n); node = n; return n; };
+      const hp = link(ctx.createBiquadFilter()); hp.type = 'highpass'; hp.frequency.value = p.sHp || 45; hp.Q.value = 0.7;
+      (p.sEq || []).forEach(([f, q, g]) => { const e = link(ctx.createBiquadFilter()); e.type = 'peaking'; e.frequency.value = f; e.Q.value = q; e.gain.value = g; });
+      const out = ctx.createGain();
+      out.gain.value = p.sLevel || 1;
+      node.connect(out);
+      if (p.chorus) {
+        [[0.012, 0.7, -0.6], [0.017, 0.93, 0.6]].forEach(([base, rate, pan]) => {
+          const d = ctx.createDelay(0.05); d.delayTime.value = base;
+          const lfo = ctx.createOscillator(); lfo.frequency.value = rate;
+          const depth = ctx.createGain(); depth.gain.value = 0.0022;
+          lfo.connect(depth); depth.connect(d.delayTime); lfo.start();
+          const wet = ctx.createGain(); wet.gain.value = 0.4;
+          node.connect(d); d.connect(wet);
+          if (ctx.createStereoPanner) { const pn = ctx.createStereoPanner(); pn.pan.value = pan; wet.connect(pn); pn.connect(out); } else wet.connect(out);
+        });
+      }
+      out.connect(this.master);
+      out.connect(this.reverbSend);
+      const old = this.sBus;
+      this.sBus = { input, out };
+      this.sBusKey = key;
+      if (old) setTimeout(() => { try { old.out.disconnect(); } catch (e) {} }, 6000);
+      return this.sBus;
+    }
+
+    /** Every note this tuning can play with the current sound (plus octaves for 12-string) */
+    neededMidis(key) {
+      const t = tuningObj(), p = SOUND_PRESETS[key];
+      const lo = Math.min(...t.midis) + AppState.capo, hi = Math.max(...t.midis) + AppState.capo + 15 + (p.double === 'twelve' ? 12 : 0);
+      const out = [];
+      for (let m = lo; m <= hi; m++) out.push(m);
+      return out;
+    }
+    preloadSamples() {
+      if (AppState.soundEngine !== 'samples') return;
+      const key = this.resolvedKey(), p = SOUND_PRESETS[key];
+      if (!p.sample) return;
+      if (!this.ctx) { try { this.init(); } catch (e) { return; } }
+      if (!this.ctx) return;
+      sampleBank.want(this.ctx, p.sample, this.neededMidis(key));
+    }
+    sampleStatus() {
+      const key = this.resolvedKey(), p = SOUND_PRESETS[key];
+      if (AppState.soundEngine !== 'samples' || !p.sample) return null;
+      return sampleBank.count(p.sample, this.neededMidis(key));
+    }
+    /** Use recordings only when every note of this strum has arrived, so a chord never mixes the two */
+    samplesReady(midis, p) {
+      if (AppState.soundEngine !== 'samples' || !p.sample) return false;
+      const all = midis.concat(p.double === 'twelve' ? midis.map(m => m + 12) : []);
+      const ok = all.every(m => sampleBank.has(p.sample, m));
+      if (!ok) sampleBank.want(this.ctx, p.sample, all);
+      return ok;
+    }
+    sVoice(key, midi, when, gain, cents = 0) {
+      const p = SOUND_PRESETS[key];
+      const buf = sampleBank.get(p.sample, midi);
+      if (!buf) return this.voice(key, midi, when, gain, cents);
+      const bus = this.ensureSampleBus(key);
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      const detune = cents + (Math.random() * 4 - 2); // tiny human variation
+      src.playbackRate.value = Math.pow(2, detune / 1200);
+      const g = this.ctx.createGain();
+      const lvl = gain * 1.25;
+      g.gain.setValueAtTime(0, when);
+      g.gain.linearRampToValueAtTime(lvl, when + 0.004);
+      if (p.tight) g.gain.setTargetAtTime(0, when + 0.18, 0.06);
+      else g.gain.setTargetAtTime(lvl * 0.5, when + 0.6, 1.2); // natural ring-out
+      src.connect(g); g.connect(bus.input);
+      src.start(when);
+      const v = { src, g };
+      this.voices.push(v);
+      src.onended = () => { this.voices = this.voices.filter(x => x !== v); try { g.disconnect(); } catch (e) {} };
+    }
+
     /** Karplus-Strong string: filtered-noise pluck, pick-position comb, fractional-delay tuning */
     stringBuffer(key, midi) {
       const variant = (this.cache.get('v|' + key + midi) || 0) ^ 1;
@@ -2223,13 +2475,14 @@
       this.voices = [];
     }
 
-    playNote(midi, when, gain, stringIdx, p, key) {
-      this.voice(key, midi, when, gain);
+    playNote(midi, when, gain, stringIdx, p, key, rec = false) {
+      const v = rec ? this.sVoice.bind(this) : this.voice.bind(this);
+      v(key, midi, when, gain);
       if (p.double === 'twelve') {
-        if (stringIdx < 4) this.voice(key, midi + 12, when + 0.006, gain * 0.5, 2);
-        else this.voice(key, midi, when + 0.005, gain * 0.6, 6);
+        if (stringIdx < 4) v(key, midi + 12, when + 0.006, gain * 0.5, 2);
+        else v(key, midi, when + 0.005, gain * 0.6, 6);
       } else if (p.double === 'unison') {
-        this.voice(key, midi, when + 0.004, gain * 0.7, 5);
+        v(key, midi, when + 0.004, gain * 0.7, 5);
       }
     }
 
@@ -2237,7 +2490,7 @@
       this.init();
       if (!this.ctx || midi <= 0 || this.volume <= 0) return;
       const p = this.ensureBus(), key = this.busKey;
-      this.playNote(midi, this.ctx.currentTime + 0.01 + delay, 0.5, midi < 55 ? 0 : 5, p, key);
+      this.playNote(midi, this.ctx.currentTime + 0.01 + delay, 0.5, midi < 55 ? 0 : 5, p, key, this.samplesReady([midi], p));
     }
 
     playChord(midisArray, styleOverride) {
@@ -2254,11 +2507,12 @@
       const order = style === 'strumUp' ? notes.slice().reverse() : notes;
       const step = style === 'block' ? 0.004 : style === 'arp' ? 0.17 : (p.tight ? 0.012 : 0.03);
       const gainEach = 0.62 / Math.sqrt(notes.length);
+      const rec = this.samplesReady(notes.map(n => n.m), p);
       let t = now;
       const schedule = [];
       order.forEach((n, k) => {
         const accent = (style === 'strumUp' ? 0.8 : 1) * (0.86 + Math.random() * 0.14);
-        this.playNote(n.m, t, gainEach * accent, n.i, p, key);
+        this.playNote(n.m, t, gainEach * accent, n.i, p, key, rec);
         schedule.push({ string: n.i, at: t - this.ctx.currentTime });
         t += step * (0.8 + Math.random() * 0.4);
       });
@@ -3168,6 +3422,7 @@
   function closeModal(id, { fromPop = false, silent = false } = {}) {
     const m = $(id);
     if (!m || !m.classList.contains('modal') || m.classList.contains('hidden')) return;
+    if (id === 'listen-modal') Listener.stop();
     m.classList.remove('open');
     const sheet = m.querySelector('.mc-sheet');
     if (sheet) { sheet.style.transform = ''; sheet.classList.remove('dragging'); }
@@ -3287,7 +3542,7 @@
     syncSeg($('symbol-style-seg'), 'sym', AppState.symbolStyle);
     syncSeg($('name-style-seg'), 'nm', AppState.nameStyle);
     $('lefty-toggle').checked = AppState.lefty;
-    $('tuning-select').value = AppState.tuning;
+    renderTuningOptions();
     $('playback-style-select').value = AppState.playbackStyle;
     $('spelling-pref-select').value = AppState.spellingPref;
     $('solfege-toggle').checked = AppState.useSolfege;
@@ -3491,28 +3746,32 @@
     if (id === 'aug') [4, 8].forEach(k => subs.appendChild(subRow(`Symmetric +${k}`, makeSpec(root + k, 'aug'), 'Augmented triads repeat every major 3rd')));
     if (!subs.children.length) subs.appendChild(emptyLi('No common substitutions for this chord type'));
 
-    // Capo helper
-    if (AppState.tuning !== 'standard') {
-      capoEl.appendChild(emptyLi('Capo shapes are calculated for standard guitar tuning'));
-    } else {
+    // Capo helper: in any tuning, find capo positions where this chord becomes an easy open-string shape
+    {
       const spec = currentSpec();
-      [{ off: 0, s: 'C' }, { off: 9, s: 'A' }, { off: 7, s: 'G' }, { off: 4, s: 'E' }, { off: 2, s: 'D' }].forEach(shape => {
-        const reqCapo = mod12(root - shape.off);
-        if (reqCapo < 1 || reqCapo > 9) return;
+      const isMinor = chord.tmpl.degrees.includes('b3') && !chord.tmpl.degrees.includes('3');
+      const options = [];
+      for (let c = 1; c <= 9; c++) {
+        const vs = generateVoicings(chordLikeFromSpec(spec), AppState.tuning, c);
+        const openShape = vs.find(v => v.maxF <= 4 && v.opens > 0 && v.frets.filter(f => f >= 0).length >= Math.min(4, tuningObj().midis.length));
+        if (!openShape) continue;
+        const shapeRoot = chooseRootName(mod12(root - c), isMinor, null);
+        options.push({ c, frets: openShape.frets, shape: shapeRoot + chord.symbol, score: openShape.score + openShape.opens * 2 - c * 0.8 });
+      }
+      options.sort((a, b) => b.score - a.score);
+      options.slice(0, 4).sort((a, b) => a.c - b.c).forEach(o => {
         capoEl.appendChild(listRow({
-          lead: String(reqCapo), title: `Capo ${reqCapo}`, sub: `Play the ${fmtChordString(shape.s + chord.symbol)} shape`, action: 'Set',
+          lead: String(o.c), title: `Capo ${o.c}`, sub: `Play the ${fmtChordString(o.shape)} shape · ${shapeCode(o.frets)}`, action: 'Set',
           onAction: () => {
-            AppState.capo = reqCapo;
+            AppState.capo = o.c;
             syncControls();
-            const vs = generateVoicings(chordLikeFromSpec(spec), AppState.tuning, AppState.capo);
-            const openShape = vs.find(v => v.maxF <= 4 && v.opens > 0) || vs[0];
-            loadChordSpec(spec, { toast: false, record: false, preferFrets: openShape ? openShape.frets : null });
-            showToast(`Capo ${reqCapo}: play the ${shape.s} shape`);
+            loadChordSpec(spec, { toast: false, record: false, preferFrets: o.frets });
+            showToast(`Capo ${o.c}: play the ${fmtChordString(o.shape)} shape`);
             goTab('chord');
           }
         }));
       });
-      if (!capoEl.children.length) capoEl.appendChild(emptyLi('Already an open-shape key – no capo needed'));
+      if (!capoEl.children.length) capoEl.appendChild(emptyLi('No easy open shape with a capo for this chord'));
     }
 
     // Scales (root-matching first)
@@ -3793,6 +4052,8 @@
 
   function openPiano(opts) {
     AppState.pianoNotes = new Set();
+    AppState.midiBass = null;
+    if (Midi.access) Midi.bind();
     getFretboardMidis().filter(m => m > 0).forEach(m => {
       let x = m;
       while (x < PIANO_START) x += 12;
@@ -3802,6 +4063,306 @@
     renderPiano();
     updatePianoInfo();
     openModal('piano-modal', opts);
+  }
+
+  /* ---------- MIDI keyboard (Web MIDI: Chrome, Edge, Android; not Safari) ---------- */
+  const Midi = {
+    access: null, held: new Set(), fresh: true,
+    async connect() {
+      if (!navigator.requestMIDIAccess) {
+        $('midi-status').textContent = 'This browser has no MIDI support. Use Chrome or Edge on a computer or Android (Safari, iPhone and iPad can\'t).';
+        return;
+      }
+      try {
+        this.access = await navigator.requestMIDIAccess();
+        this.access.onstatechange = () => this.bind();
+        this.bind();
+      } catch (e) {
+        $('midi-status').textContent = 'MIDI access was blocked. Allow it in the browser\'s site settings.';
+      }
+    },
+    bind() {
+      if (!this.access) return;
+      const inputs = [...this.access.inputs.values()];
+      inputs.forEach(inp => { inp.onmidimessage = ev => this.message(ev.data); });
+      $('midi-status').textContent = inputs.length ? `🎹 ${inputs.map(i => i.name).join(', ')} · play a chord` : 'No MIDI keyboard found. Plug one in and it appears here.';
+      $('midi-connect-btn').classList.toggle('hidden', inputs.length > 0);
+    },
+    message(d) {
+      const cmd = d[0] & 0xf0, note = d[1], vel = d[2];
+      if (cmd === 0x90 && vel > 0) {
+        if (this.held.size === 0) { AppState.pianoNotes = new Set(); }
+        this.held.add(note);
+        let x = note;
+        while (x < PIANO_START) x += 12;
+        while (x > PIANO_END) x -= 12;
+        AppState.pianoNotes.add(x);
+        AppState.midiBass = mod12(Math.min(...this.held)); // the real lowest key stays the bass
+        if (isOpen('piano-modal')) { renderPiano(); updatePianoInfo(); }
+      } else if (cmd === 0x80 || (cmd === 0x90 && vel === 0)) {
+        this.held.delete(note);
+      }
+    }
+  };
+
+  /* ---------- Listen: single-note pitch (autocorrelation) and chord chroma from the mic ---------- */
+  const Listener = {
+    ctx: null, stream: null, an: null, raf: 0, mode: 'chord', chroma: new Float32Array(12), result: null, stableKey: '', stableN: 0,
+    async start() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('listen-sub').textContent = 'This browser can\'t use the microphone'; return; }
+      try {
+        this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      } catch (e) { $('listen-sub').textContent = 'Microphone blocked. Allow it in the browser\'s settings and try again.'; return; }
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = this.ctx.createMediaStreamSource(this.stream);
+      this.an = this.ctx.createAnalyser();
+      this.an.fftSize = 16384;
+      this.an.smoothingTimeConstant = 0.5;
+      src.connect(this.an);
+      this.time = new Float32Array(this.an.fftSize);
+      this.freq = new Float32Array(this.an.frequencyBinCount);
+      this.chroma.fill(0);
+      $('listen-toggle-btn').textContent = 'Stop';
+      $('listen-sub').textContent = 'Listening… play now';
+      const loop = () => { this.tick(); this.raf = requestAnimationFrame(loop); };
+      loop();
+    },
+    stop() {
+      cancelAnimationFrame(this.raf);
+      if (this.stream) this.stream.getTracks().forEach(t => t.stop());
+      if (this.ctx) this.ctx.close().catch(() => {});
+      this.stream = this.ctx = this.an = null;
+      const b = $('listen-toggle-btn'); if (b) b.textContent = 'Start';
+      const l = $('listen-level'); if (l) l.style.width = '0';
+    },
+    /** Normalised autocorrelation; takes the first strong peak to avoid octave errors */
+    pitch(buf, sr) {
+      const N = 4096, x = buf.subarray(buf.length - N);
+      const minLag = Math.floor(sr / 1400), maxLag = Math.floor(sr / 60);
+      let e0 = 0; for (let i = 0; i < N; i++) e0 += x[i] * x[i];
+      const corr = new Float32Array(maxLag + 2);
+      for (let lag = minLag; lag <= maxLag + 1; lag++) {
+        let c = 0, e1 = 0;
+        for (let i = 0; i + lag < N; i++) { c += x[i] * x[i + lag]; e1 += x[i + lag] * x[i + lag]; }
+        corr[lag] = c / Math.sqrt(e0 * e1 + 1e-9);
+      }
+      let maxC = 0; for (let lag = minLag; lag <= maxLag; lag++) maxC = Math.max(maxC, corr[lag]);
+      let best = -1;
+      for (let lag = minLag + 1; lag < maxLag; lag++) {
+        if (corr[lag] > 0.9 * maxC && corr[lag] >= corr[lag - 1] && corr[lag] >= corr[lag + 1]) { best = lag; break; }
+      }
+      if (best < 0 || corr[best] < 0.6) return null;
+      const a = corr[best - 1], b = corr[best], c = corr[best + 1];
+      const den = a - 2 * b + c;
+      return sr / (best + (den ? (a - c) / (2 * den) : 0));
+    },
+    tick() {
+      if (!this.an) return;
+      const sr = this.ctx.sampleRate;
+      this.an.getFloatTimeDomainData(this.time);
+      let rms = 0; for (let i = this.time.length - 4096; i < this.time.length; i++) rms += this.time[i] * this.time[i];
+      rms = Math.sqrt(rms / 4096);
+      $('listen-level').style.width = Math.min(100, rms * 600) + '%';
+      const quiet = rms < 0.008;
+      if (this.mode === 'note') {
+        if (quiet) return;
+        const f = this.pitch(this.time, sr);
+        if (!f) return;
+        const mf = 69 + 12 * Math.log2(f / 440), m = Math.round(mf), cents = Math.round((mf - m) * 100);
+        $('listen-big').textContent = fmtNote(simpleNoteName(mod12(m))) + (Math.floor(m / 12) - 1);
+        $('listen-sub').textContent = `${f.toFixed(1)} Hz · ${cents > 0 ? '+' : ''}${cents} cents`;
+        $('listen-cents').querySelector('i').style.left = (50 + cents) + '%';
+        return;
+      }
+      // Chord: spectral peaks folded into 12 pitch classes, smoothed over time
+      this.an.getFloatFrequencyData(this.freq);
+      const binHz = sr / this.an.fftSize;
+      const k0 = Math.floor(70 / binHz), k1 = Math.floor(2000 / binHz);
+      const cur = new Float32Array(12);
+      let peakMax = -200;
+      for (let k = k0; k < k1; k++) peakMax = Math.max(peakMax, this.freq[k]);
+      let bassPc = -1;
+      if (!quiet) {
+        const peaks = [];
+        for (let k = k0 + 1; k < k1; k++) {
+          const db = this.freq[k];
+          if (db < peakMax - 30 || db < this.freq[k - 1] || db < this.freq[k + 1]) continue;
+          const f = k * binHz, mf = 69 + 12 * Math.log2(f / 440), m = Math.round(mf);
+          if (Math.abs(mf - m) > 0.35) continue;
+          peaks.push({ f, m, a: Math.pow(10, (db - peakMax) / 20) });
+        }
+        // A peak sitting on an overtone (2×, 3×, 4×, 5×) of a lower, louder peak is mostly that note's overtone
+        peaks.forEach((pk, i) => {
+          let w = 1;
+          for (let j = 0; j < i; j++) {
+            const lo = peaks[j], r = pk.f / lo.f, h = Math.round(r);
+            if (h >= 2 && h <= 5 && Math.abs(r - h) < 0.03 * h && lo.a > pk.a * 0.5) w *= h === 2 ? 0.55 : 0.4;
+          }
+          pk.w = pk.a * w;
+        });
+        peaks.forEach(pk => { cur[mod12(pk.m)] += pk.w; });
+        const strong = peaks.find(pk => pk.f < 330 && pk.a > 0.12);
+        if (strong) bassPc = mod12(strong.m);
+      }
+      let mx = 0; cur.forEach(v => { mx = Math.max(mx, v); });
+      for (let i = 0; i < 12; i++) this.chroma[i] = this.chroma[i] * 0.82 + (mx && !quiet ? cur[i] / mx : 0) * 0.18;
+      let cm = 0; this.chroma.forEach(v => { cm = Math.max(cm, v); });
+      const pcs = [];
+      if (cm > 0.08) for (let i = 0; i < 12; i++) if (this.chroma[i] >= cm * 0.33) pcs.push(i);
+      pcs.sort((a, b) => this.chroma[b] - this.chroma[a]);
+      const chosen = pcs.slice(0, 5);
+      this.drawChroma(chosen, cm);
+      if (chosen.length < 2) return;
+      if (bassPc < 0 || !chosen.includes(bassPc)) bassPc = this.result && chosen.includes(this.result.bass) ? this.result.bass : chosen[0];
+      const res = analyzePitchClasses(chosen, bassPc, null)[0];
+      if (!res) return;
+      const key = chordNameWithTags(res);
+      if (key === this.stableKey) this.stableN++; else { this.stableKey = key; this.stableN = 0; }
+      if (this.stableN === 6) {
+        this.result = { pcs: chosen, bass: bassPc, res };
+        $('listen-big').textContent = key;
+        $('listen-sub').textContent = chosen.map(pc => fmtNote(simpleNoteName(pc))).join(' ');
+        $('listen-use-btn').disabled = false;
+      }
+    },
+    drawChroma(on, cm) {
+      const el = $('listen-chroma');
+      if (!el.children.length) el.innerHTML = Array.from({ length: 12 }, (_, i) => `<span><i></i>${simpleNoteName(i)}</span>`).join('');
+      [...el.children].forEach((sp, i) => {
+        sp.firstChild.style.height = Math.round((cm ? this.chroma[i] / cm : 0) * 40) + 'px';
+        sp.classList.toggle('on', on.includes(i));
+      });
+    }
+  };
+
+  function setListenMode(m) {
+    Listener.mode = m;
+    syncSeg($('listen-mode-seg'), 'lm', m);
+    $('listen-cents').classList.toggle('hidden', m !== 'note');
+    $('listen-chroma').classList.toggle('hidden', m !== 'chord');
+    $('listen-use-btn').classList.toggle('hidden', m !== 'chord');
+    $('listen-big').textContent = '—';
+    Listener.result = null; Listener.stableKey = ''; $('listen-use-btn').disabled = true;
+  }
+  function openListen(opts) {
+    setListenMode(Listener.mode);
+    openModal('listen-modal', opts);
+  }
+
+  /* ---------- Custom tunings ---------- */
+  let tuningDraft = null;
+  function openTuningEditor(editId) {
+    const base = editId ? INSTRUMENT_TUNINGS[editId] : tuningObj();
+    tuningDraft = { id: editId || null, midis: base.midis.slice() };
+    $('tuning-title').textContent = editId ? 'Edit tuning' : 'New custom tuning';
+    $('tuning-name').value = editId ? base.name : '';
+    $('tuning-inst').value = base.instrument;
+    renderTuningEditor();
+    openModal('tuning-modal');
+  }
+  function renderTuningEditor() {
+    const d = tuningDraft;
+    syncSeg($('tuning-count-seg'), 'n', String(d.midis.length));
+    const box = $('tuning-strings');
+    box.innerHTML = '';
+    d.midis.forEach((m, i) => {
+      const row = document.createElement('div');
+      row.className = 'str-row';
+      const no = d.midis.length - i;
+      row.innerHTML = `<span class="lbl">String ${no}</span>
+        <select class="mc-select" aria-label="String ${no} note">${COMMON_NAMES.map((nm, pc) => `<option value="${pc}"${pc === mod12(m) ? ' selected' : ''}>${nm}</option>`).join('')}</select>
+        <select class="mc-select" aria-label="String ${no} octave">${[1, 2, 3, 4, 5].map(o => `<option value="${o}"${o === Math.floor(m / 12) - 1 ? ' selected' : ''}>Octave ${o}</option>`).join('')}</select>`;
+      const [ns, os] = row.querySelectorAll('select');
+      const upd = () => { d.midis[i] = (Number(os.value) + 1) * 12 + Number(ns.value); audio.playPluck(d.midis[i]); };
+      ns.onchange = upd; os.onchange = upd;
+      box.appendChild(row);
+    });
+  }
+  function saveTuning() {
+    const d = tuningDraft;
+    const name = $('tuning-name').value.trim() || `Custom ${d.midis.map(m => simpleNoteName(mod12(m))).join('')}`;
+    const id = d.id || ('c_' + Date.now().toString(36));
+    const entry = { id, name: name.slice(0, 28), instrument: $('tuning-inst').value, midis: d.midis.slice() };
+    const i = AppState.customTunings.findIndex(t => t.id === id);
+    if (i >= 0) AppState.customTunings[i] = entry; else AppState.customTunings.push(entry);
+    registerCustomTunings();
+    closeModal('tuning-modal');
+    selectTuning(id);
+    showToast(`Saved tuning "${entry.name}"`);
+  }
+  function deleteCustomTuning(id) {
+    const i = AppState.customTunings.findIndex(t => t.id === id);
+    if (i < 0) return;
+    const [removed] = AppState.customTunings.splice(i, 1);
+    registerCustomTunings();
+    selectTuning('standard');
+    showToast(`Deleted "${removed.name}"`, { action: 'Undo', onAction: () => { AppState.customTunings.splice(i, 0, removed); registerCustomTunings(); selectTuning(removed.id); } });
+  }
+  function renderTuningOptions() {
+    const grp = $('custom-tunings-group');
+    if (!grp) return;
+    grp.innerHTML = AppState.customTunings.map(t => `<option value="${t.id}">${escapeHtml(t.instrument)}: ${escapeHtml(t.name)} (${t.midis.map(m => simpleNoteName(mod12(m))).join(' ')})</option>`).join('');
+    grp.hidden = !AppState.customTunings.length;
+    $('tuning-select').value = AppState.tuning;
+    $('custom-tuning-actions').classList.toggle('hidden', !AppState.tuning.startsWith('c_'));
+  }
+  /** Switch tuning, keeping the chord when possible */
+  function selectTuning(key) {
+    const spec = currentSpec();
+    AppState.tuning = INSTRUMENT_TUNINGS[key] ? key : 'standard';
+    voicingCache.clear();
+    AppState.frets = new Array(tuningObj().midis.length).fill(-1);
+    AppState.baseFret = 1;
+    AppState.loadedSpec = null;
+    renderTuningOptions();
+    if (!(spec && loadChordSpec(spec, { toast: false, record: false }))) analyzeAndRender();
+    audio.preloadSamples();
+    saveState();
+  }
+
+  /* ---------- Printable chord sheet (print, or save as PDF from the print dialog) ---------- */
+  function openPrintSheet() {
+    const list = $('print-options');
+    list.innerHTML = '';
+    const r = AppState.currentResult;
+    const hasChord = !!(r && r.tmpl);
+    const opts = [
+      { title: 'Favourites', sub: `${AppState.favorites.length} chord${AppState.favorites.length === 1 ? '' : 's'}`, n: AppState.favorites.length, go: () => printChords('Favourites', AppState.favorites) },
+      { title: 'Compare slots', sub: `${AppState.compare.length} chord${AppState.compare.length === 1 ? '' : 's'}`, n: AppState.compare.length, go: () => printChords('Compare', AppState.compare) },
+      { title: hasChord ? `Every position of ${chordNameWithTags(r)}` : 'Every position of this chord', sub: hasChord ? 'The shapes in the Other Positions filter you picked' : 'Put a chord on the fretboard first', n: hasChord ? 1 : 0, go: () => {
+        const name = specNameOf(currentSpec());
+        const entries = [{ name, frets: AppState.frets.slice(), tuning: AppState.tuning, capo: AppState.capo }]
+          .concat(orderedVoicings().filter(v => v.frets.join(',') !== AppState.frets.join(',')).map(v => ({ name, frets: v.frets, tuning: AppState.tuning, capo: AppState.capo, label: v.group || '' })));
+        printChords(`${fmtChordString(name)} · all positions`, entries);
+      } }
+    ];
+    opts.forEach(o => {
+      const li = document.createElement('li');
+      li.innerHTML = `<button class="mc-row"${o.n ? '' : ' disabled style="opacity:.5"'}><span class="mc-row-main"><span class="mc-row-title">${escapeHtml(o.title)}</span><span class="mc-row-sub">${escapeHtml(o.sub)}</span></span><span class="mc-row-trail" style="color:var(--accent-ink);font-weight:600">Print</span></button>`;
+      if (o.n) li.firstChild.onclick = () => { closeModal('print-modal', { silent: true }); setTimeout(o.go, 250); };
+      list.appendChild(li);
+    });
+    openModal('print-modal');
+  }
+  function buildPrintArea(title, entries) {
+    const keepMap = AppState.spellMap; AppState.spellMap = null;
+    const cards = entries.map(e => {
+      const t = INSTRUMENT_TUNINGS[e.tuning] || INSTRUMENT_TUNINGS.standard;
+      return `<div class="pcard"><b>${escapeHtml(fmtChordString(e.name))}</b>${createFretboardSVG(e.frets, { width: 150, height: 168, baseFret: fitBaseFret(e.frets, Math.max(5, AppState.visibleFrets)), tuning: e.tuning, capo: e.capo })}<small>${escapeHtml(shapeCode(e.frets))}${e.label ? ' · ' + escapeHtml(e.label) : ''}</small><small>${escapeHtml(t.name)}${e.capo ? ' · capo ' + e.capo : ''}</small></div>`;
+    }).join('');
+    AppState.spellMap = keepMap;
+    $('print-area').innerHTML = `<h1>${escapeHtml(title)}</h1><div class="pmeta">${entries.length} chord${entries.length === 1 ? '' : 's'} · ${new Date().toLocaleDateString()}</div><div class="pgrid">${cards}</div><div class="pfoot">Made with Chordilisor · sampatwardhan100-lab.github.io/Chordilisor</div>`;
+  }
+  function printChords(title, entries) {
+    if (!entries.length) { showToast('Nothing to print yet'); return; }
+    const root = document.documentElement;
+    root.setAttribute('data-theme', 'white'); // ink-friendly diagram colours
+    buildPrintArea(title, entries);
+    document.body.classList.add('printing');
+    let restored = false;
+    const done = () => { if (restored) return; restored = true; document.body.classList.remove('printing'); applyTheme(); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    setTimeout(() => { window.print(); setTimeout(done, 1000); }, 60);
   }
 
   /* ------------------------------------------------------------------
@@ -3816,6 +4377,7 @@
   function setSound(key, { audition = true } = {}) {
     AppState.sound = SOUND_PRESETS[key] ? key : 'auto';
     audio.setPreset(AppState.sound);
+    audio.preloadSamples();
     renderHeaderBadge();
     renderSoundList();
     saveState();
@@ -3845,7 +4407,22 @@
       list.appendChild(btn);
     });
     syncSeg($('sound-strum-row'), 'strum', AppState.playbackStyle);
+    syncSeg($('sound-engine-seg'), 'engine', AppState.soundEngine);
+    renderSoundStatus();
   }
+
+  function renderSoundStatus() {
+    const el = $('sound-status');
+    if (!el) return;
+    const st = audio.sampleStatus();
+    el.classList.remove('ok');
+    if (AppState.soundEngine === 'synth') { el.textContent = 'Synth: works offline straight away, lighter on data'; return; }
+    if (!st) { el.textContent = ''; return; }
+    if (st.done >= st.total) { el.textContent = '✓ Recorded sound ready, also offline'; el.classList.add('ok'); return; }
+    if (st.done + st.failed >= st.total) { el.textContent = navigator.onLine ? 'Some notes could not download; the synth fills in' : 'Offline: the synth plays until the recordings download'; return; }
+    el.textContent = `Downloading recorded sound… ${Math.round(st.done / st.total * 100)}% (synth plays meanwhile)`;
+  }
+  sampleBank.onchange = () => { if (isOpen('sound-modal')) renderSoundStatus(); };
 
   function openSoundSheet() { renderSoundList(); openModal('sound-modal'); }
 
@@ -3917,6 +4494,7 @@
     document.querySelectorAll('.mode-select-btn').forEach(b => b.addEventListener('click', () => {
       const mode = b.dataset.inputMode;
       if (mode === 'piano') { closeModal('input-mode-modal', { silent: true }); openPiano({ replace: true }); }
+      else if (mode === 'listen') { closeModal('input-mode-modal', { silent: true }); openListen({ replace: true }); }
       else if (mode === 'neck') { closeModal('input-mode-modal', { silent: true }); openNeck({ replace: true }); }
       else closeModal('input-mode-modal');
     }));
@@ -3974,7 +4552,8 @@
     $('piano-send-btn').addEventListener('click', () => {
       const notes = Array.from(AppState.pianoNotes).sort((a, b) => a - b);
       if (notes.length < 2) { showToast('Select at least two keys'); return; }
-      if (loadPitchClasses(notes.map(mod12), mod12(notes[0]), null)) { closeModal('piano-modal'); goTab('chord'); }
+      const bass = AppState.midiBass !== undefined && AppState.midiBass !== null && notes.some(n => mod12(n) === AppState.midiBass) ? AppState.midiBass : mod12(notes[0]);
+      if (loadPitchClasses(notes.map(mod12), bass, null)) { closeModal('piano-modal'); goTab('chord'); }
     });
 
     // About this chord, name styles, compare
@@ -4024,15 +4603,43 @@
     $('frets-inc-btn').addEventListener('click', () => setVisibleFrets(AppState.visibleFrets + 1));
 
     $('tuning-select').addEventListener('change', e => {
-      const spec = currentSpec();
-      AppState.tuning = e.target.value;
-      voicingCache.clear();
-      AppState.frets = new Array(tuningObj().midis.length).fill(-1);
-      AppState.baseFret = 1;
-      AppState.loadedSpec = null;
-      if (!(spec && loadChordSpec(spec, { toast: false, record: false }))) analyzeAndRender();
+      if (e.target.value === '__new') { e.target.value = AppState.tuning; openTuningEditor(null); return; }
+      selectTuning(e.target.value);
       showToast(tuningObj().name);
     });
+    $('tuning-edit-btn').addEventListener('click', () => openTuningEditor(AppState.tuning));
+    $('tuning-del-btn').addEventListener('click', () => deleteCustomTuning(AppState.tuning));
+    $('tuning-save-btn').addEventListener('click', saveTuning);
+    $('tuning-hear-btn').addEventListener('click', () => tuningDraft.midis.forEach((m, i) => audio.playPluck(m, i * 0.35)));
+    document.querySelectorAll('#tuning-count-seg [data-n]').forEach(b => b.addEventListener('click', () => {
+      const n = Number(b.dataset.n), d = tuningDraft;
+      while (d.midis.length < n) { if (d.midis.length >= 6 && d.midis[0] > 30) d.midis.unshift(d.midis[0] - 5); else d.midis.push(d.midis[d.midis.length - 1] + 5); }
+      while (d.midis.length > n) { if (d.midis.length === 7) d.midis.shift(); else d.midis.pop(); }
+      renderTuningEditor();
+    }));
+    $('tool-listen').addEventListener('click', () => openListen());
+    $('listen-toggle-btn').addEventListener('click', () => (Listener.stream ? Listener.stop() : Listener.start()));
+    document.querySelectorAll('#listen-mode-seg [data-lm]').forEach(b => b.addEventListener('click', () => setListenMode(b.dataset.lm)));
+    $('listen-use-btn').addEventListener('click', () => {
+      const r = Listener.result;
+      if (!r) return;
+      closeModal('listen-modal', { silent: true });
+      loadPitchClasses(r.pcs, r.bass, { pc: r.res.rootPitchClass, name: r.res.rootName });
+      goTab('chord');
+    });
+    $('midi-connect-btn').addEventListener('click', () => Midi.connect());
+    $('export-pdf-btn').addEventListener('click', openPrintSheet);
+    $('print-favs-btn').addEventListener('click', () => printChords('Favourites', AppState.favorites));
+    document.querySelectorAll('#sound-engine-seg [data-engine]').forEach(b => b.addEventListener('click', () => {
+      AppState.soundEngine = b.dataset.engine;
+      saveState();
+      audio.preloadSamples();
+      renderSoundList();
+      audio.demo(demoMidis());
+    }));
+    // fetch the recorded sound shortly after start, so the first strum is already the real thing
+    setTimeout(() => audio.preloadSamples(), 1500);
+
     $('lefty-toggle').addEventListener('change', e => { AppState.lefty = e.target.checked; renderMainDiagram(); renderOtherPositions(); saveState(); });
     $('spelling-pref-select').addEventListener('change', e => { AppState.spellingPref = e.target.value; analyzeAndRender(); });
     $('solfege-toggle').addEventListener('change', e => { AppState.useSolfege = e.target.checked; analyzeAndRender(); });
@@ -4061,6 +4668,7 @@
       AppState.loadedSpec = null;
       AppState.rootHint = null;
       analyzeAndRender();
+      audio.preloadSamples();
     });
 
     // Install & offline

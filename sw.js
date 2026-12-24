@@ -1,5 +1,6 @@
 // Chordilisor service worker: the app opens offline after the first visit.
-const VERSION = 'chordilisor-v2.3.0';
+const VERSION = 'chordilisor-v2.4.0';
+const SOUNDS = 'chordilisor-sounds'; // recorded notes: kept across app updates
 const SHELL = ['./', './index.html', './manifest.json', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 const FIREBASE_SDK = ['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js'].map(f => `https://www.gstatic.com/firebasejs/13.3.0/${f}`);
 const SCOPE_PATH = new URL('./', self.location).pathname;
@@ -35,6 +36,15 @@ self.addEventListener('fetch', e => {
       if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); }
       return res;
     }).catch(() => caches.match('./index.html')));
+    return;
+  }
+
+  // Recorded guitar notes: cache first, kept forever, so sounds work offline after one download
+  if (url.hostname === 'gleitz.github.io' && url.pathname.startsWith('/midi-js-soundfonts/')) {
+    e.respondWith(caches.open(SOUNDS).then(c => c.match(req).then(hit => hit || fetch(req).then(res => {
+      if (res && res.ok) c.put(req, res.clone());
+      return res;
+    }))));
     return;
   }
 

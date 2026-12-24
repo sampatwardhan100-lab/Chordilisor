@@ -1,6 +1,6 @@
 # Chordilisor roadmap: as good as Oolimo, then better
 
-Written 24 Dec 2026 against **v2.0.0**. **Phase 1 shipped in v2.1.0, Phase 2 in v2.2.0, Phase 3 in v2.3.0** (24 Dec 2026). The gaps below come from reading the code and running the app's own chord engine on test chords. Tick items off as they ship.
+Written 24 Dec 2026 against **v2.0.0**. **Phase 1 shipped in v2.1.0, Phase 2 in v2.2.0, Phase 3 in v2.3.0, Phase 4 in v2.4.0** (24 Dec 2026). The gaps below come from reading the code and running the app's own chord engine on test chords. Tick items off as they ship.
 
 **Goal:** tap any shape and get the name a good guitarist would give it, with a clear reason, faster than anywhere else. Keep the current layout and keep it uncluttered.
 
@@ -105,12 +105,14 @@ All five shapes in the table above are now offered (C7 `8x89xx` and `x323xx`, Cm
 **Later, from Phase 3:** shells for 9th/13th chords (root, 3rd, 7th + the extension); triads in all inversions at once.
 ## Phase 4: go past Oolimo
 
-- [ ] MIDI keyboard input
-- [ ] Mic detection, starting with single notes and then chords
-- [ ] Custom tunings, saved by name
-- [ ] Photo of a chord diagram into the library
-- [ ] PDF export of a page of chords
-- [ ] Capo shapes in every tuning, not only standard
+- [x] MIDI keyboard input: Tools → Piano & MIDI keyboard → Connect. Held keys show live with the chord name; the real lowest key is the bass. Chrome and Edge (computer, Android) only: Safari, iPhone and iPad have no Web MIDI.
+- [x] Mic detection (beta): Tools → Listen, or the + input menu. Single note: name, octave, Hz and cents. Chord: spectral peaks folded into 12 notes with overtone suppression, held until stable, then "Use this chord". Tested on synthetic chords (C, Am, Dm, E, D7, Cmaj7, G7 all correct); needs real-guitar testing.
+- [x] Custom tunings, saved by name: Settings → tuning list → "＋ New custom tuning…" (3–7 strings, note and octave per string, hear the strings). Edit and delete with Undo. Synced with sign-in.
+- [ ] Photo of a chord diagram into the library. **Not done:** reading dots off a photo reliably needs an image-recognition model, which a single offline page can't carry. Options later: a small on-device model, or sending the photo to an AI API (needs a key and a server).
+- [x] PDF export of a page of chords: Saved → Print / PDF, or Tools → Chord sheet. Favourites, Compare slots, or every position of the current chord; 4 per row on A4 in ink-friendly colours. Save as PDF from the print dialog.
+- [x] Capo shapes in every tuning, not only standard: the capo helper now searches capo 1–9 in the current tuning (including custom ones) for easy open-string shapes, and shows the shape to play.
+
+**Also in v2.4.0: recorded sounds.** Every guitar sound now plays real recorded notes (MusyngKite soundfont, FluidR3 GM as a fallback), downloaded once per sound and kept offline by the service worker. The synth plays until they arrive, and stays available as an option (Sound sheet → Synth).
 
 ## Out of scope for now
 

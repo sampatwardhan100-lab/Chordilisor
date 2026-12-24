@@ -4,7 +4,7 @@
 
 ### ▶️ [Open Chordilisor](https://sampatwardhan100-lab.github.io/Chordilisor/)
 
-![Version](https://img.shields.io/badge/version-2.3.0-2C5A7D) ![Platform](https://img.shields.io/badge/works%20on-iPhone%20·%20iPad%20·%20Mac%20·%20Android-5E758C) ![Offline](https://img.shields.io/badge/works-offline-E67E43) ![Mobile Core](https://img.shields.io/badge/design-Mobile%20Core-36698F)
+![Version](https://img.shields.io/badge/version-2.4.0-2C5A7D) ![Platform](https://img.shields.io/badge/works%20on-iPhone%20·%20iPad%20·%20Mac%20·%20Android-5E758C) ![Offline](https://img.shields.io/badge/works-offline-E67E43) ![Mobile Core](https://img.shields.io/badge/design-Mobile%20Core-36698F)
 
 ---
 
@@ -43,6 +43,7 @@ After the first visit the app opens and works offline (chords, sounds, saved ite
 
 ## What's new
 
+- **v2.4.0** – Recorded guitar sounds (downloaded once, then offline), MIDI keyboard input, Listen (mic note and chord detection, beta), custom tunings saved by name, printable / PDF chord sheets, and capo shapes in every tuning (roadmap phase 4)
 - **v2.3.0** – Better voicings (roadmap phase 3): Other Positions gets a Common · Shells · Triads · Drop 2 · Drop 3 · CAGED filter, grouped by root string
 - **v2.2.0** – Explain and compare (roadmap phase 2): ⓘ "Why this name?" sheet with warnings and every alternate name, icon symbols (CΔ7, C°, C−7) and detailed names in Settings, and Compare slots in Tools with Play all
 - **v2.1.0** – Smarter chord names (roadmap phase 1): "no 5" / "no 3" / "no root" tags, rootless names listed last, two notes named as an interval, a "root + notes" name instead of `?`, 17 new chord types (add#11, add(b9), m(add11), m7#5, maj11, 9#11, 13#11, 13sus4…), typed `C7(no5)` understood, and the `Cm7#5` → Cmaj7#5 bug fixed

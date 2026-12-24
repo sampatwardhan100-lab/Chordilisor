@@ -10,7 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Chordilisor">
-  <title>Chordilisor - Precision Chord Analyser v2.0.0</title>
+  <title>Chordilisor - Precision Chord Analyser v2.1.0</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -343,6 +343,7 @@
     .name-card { height: 56px; flex: none; border-radius: 18px; display: flex; align-items: stretch; overflow: hidden; }
     .name-btn { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 0 var(--space-2) 0 var(--space-6); }
     .name-btn:active { background: var(--surface-2); }
+    .omit-tag { flex: none; margin-left: 8px; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--surface-2); color: var(--text-muted); font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; }
     #main-chord-display { font-family: var(--font-serif); font-size: 28px; line-height: 34px; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .name-card .mc-iconbtn { height: auto; border-radius: 0; border-left: 1px solid var(--border); color: var(--text-muted); width: 44px; }
     @keyframes strum-pulse { 0% { transform: scale(1); } 40% { transform: scale(.97); } 100% { transform: scale(1); } }
@@ -526,7 +527,7 @@
                 <div id="main-diagram-container" role="region" aria-label="Interactive fretboard. Tap a fret to add a note, tap above the nut to toggle open or muted."></div>
               </div>
               <div class="card name-card">
-                <button id="chord-name-btn" class="name-btn" title="Tap to hear the chord" aria-label="Play chord"><span id="main-chord-display">C</span></button>
+                <button id="chord-name-btn" class="name-btn" title="Tap to hear the chord" aria-label="Play chord"><span id="main-chord-display">C</span><span id="main-chord-omit" class="omit-tag hidden"></span></button>
                 <button id="btn-clear" class="mc-iconbtn" aria-label="Clear the fretboard" title="Clear"><svg class="mc-ico mc-ico-sm"><use href="#i-erase"/></svg></button>
               </div>
               <div class="card alt-card">
@@ -777,7 +778,7 @@
 
         <div class="mc-section-label"><span>About</span></div>
         <div class="mc-card">
-          <div style="display:flex;justify-content:space-between;align-items:center"><b class="serif" style="font-size:18px">Chordilisor</b><span class="chip sm static">v2.0.0</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center"><b class="serif" style="font-size:18px">Chordilisor</b><span class="chip sm static">v2.1.0</span></div>
           <p class="small muted" style="margin-top:6px;font-size:14px;line-height:20px">Precision chord analyser with physically-modelled guitar sounds, playable-voicing search and a CAGED explorer. Built on Mobile Core.</p>
           <p class="small muted" style="margin-top:6px"><span id="about-sync-lbl">Settings saved on this device</span> · <a href="v1/" style="color:var(--accent-ink)">Open previous version (v1.8)</a></p>
         </div>
@@ -905,7 +906,7 @@
   /* ------------------------------------------------------------------
      1. NOTE NAMES & SPELLING
      ------------------------------------------------------------------ */
-  const APP_VERSION = '2.0.0';
+  const APP_VERSION = '2.1.0';
   const STORAGE_KEY = 'chordilisor.state.v1';
 
   const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -949,6 +950,8 @@
 
   /** Display a stored chord name string (e.g. "C#m7/G#"), converting note letters if Solfège is on */
   function fmtChordString(str) {
+    // typed form "C7(no5)" reads as "C7 (no 5)"
+    str = String(str).replace(/\((no\d(?:,no\d)*)\)/, (m, g) => ' (' + g.replace(/no(\d)/g, 'no $1').replace(/,/g, ', ') + ')');
     if (!AppState.useSolfege) return str;
     return str
       .replace(/^([A-G](?:##|bb|#|b)?)/, m => toSolfege(m))
@@ -1047,7 +1050,28 @@
     { id: "7b9b13", symbol: "7b9b13", aliases: ["7-9-13"], name: "7th Flat 9 Flat 13", cat: "altered", intervals: [0, 4, 7, 10, 1, 8], degrees: ["1", "3", "5", "b7", "b9", "b13"], weight: 0.7 },
     { id: "7sharp9b13", symbol: "7#9b13", aliases: ["7+9-13"], name: "7th Sharp 9 Flat 13", cat: "altered", intervals: [0, 4, 7, 10, 3, 8], degrees: ["1", "3", "5", "b7", "#9", "b13"], weight: 0.7 },
     { id: "11b9", symbol: "11b9", aliases: ["11-9"], name: "11th Flat 9", cat: "altered", intervals: [0, 4, 7, 10, 1, 5], degrees: ["1", "3", "5", "b7", "b9", "11"], weight: 0.7 },
-    { id: "sus4b9", symbol: "sus4b9", aliases: ["susb9"], name: "Suspended 4th Flat 9", cat: "altered", intervals: [0, 5, 7, 1], degrees: ["1", "4", "5", "b9"], weight: 0.7 }
+    { id: "sus4b9", symbol: "sus4b9", aliases: ["susb9"], name: "Suspended 4th Flat 9", cat: "altered", intervals: [0, 5, 7, 1], degrees: ["1", "4", "5", "b9"], weight: 0.7 },
+    // Added in v2.1 (roadmap phase 1)
+    { id: "addSharp11", symbol: "add#11", aliases: ["add(#11)", "add+11", "add(+11)"], name: "Added Sharp 11th", cat: "extended", intervals: [0, 4, 7, 6], degrees: ["1", "3", "5", "#11"], weight: 0.72 },
+    { id: "addb9", symbol: "add(b9)", aliases: ["addb9", "add(-9)", "add-9"], name: "Added Flat 9th", cat: "altered", intervals: [0, 4, 7, 1], degrees: ["1", "3", "5", "b9"], weight: 0.68 },
+    { id: "madd11", symbol: "m(add11)", aliases: ["madd11", "madd4", "m(add4)", "minadd11"], name: "Minor Added 11th", cat: "extended", intervals: [0, 3, 7, 5], degrees: ["1", "b3", "5", "11"], weight: 0.75 },
+    { id: "mb6", symbol: "m(b6)", aliases: ["mb6", "m(addb6)", "maddb6", "m(add b6)"], name: "Minor Flat 6th", cat: "altered", intervals: [0, 3, 7, 8], degrees: ["1", "b3", "5", "b6"], weight: 0.6 },
+    { id: "m7sharp5", symbol: "m7#5", aliases: ["m7+5", "m7(#5)", "-7#5", "min7#5"], name: "Minor 7th Sharp 5", cat: "altered", intervals: [0, 3, 8, 10], degrees: ["1", "b3", "#5", "b7"], weight: 0.62 },
+    { id: "maj7b5", symbol: "maj7b5", aliases: ["maj7(b5)", "M7b5", "Δb5", "maj7-5"], name: "Major 7th Flat 5", cat: "altered", intervals: [0, 4, 6, 11], degrees: ["1", "3", "b5", "7"], weight: 0.62 },
+    { id: "maj7sus2", symbol: "maj7sus2", aliases: ["M7sus2", "Δsus2"], name: "Major 7th Suspended 2nd", cat: "seventh", intervals: [0, 2, 7, 11], degrees: ["1", "2", "5", "7"], weight: 0.65 },
+    { id: "6sus4", symbol: "6sus4", aliases: ["6sus"], name: "6th Suspended 4th", cat: "seventh", intervals: [0, 5, 7, 9], degrees: ["1", "4", "5", "6"], weight: 0.6 },
+    { id: "m7add11", symbol: "m7(add11)", aliases: ["m7add11", "m7add4", "m7(add4)", "min7add11"], name: "Minor 7th Added 11th", cat: "extended", intervals: [0, 3, 7, 10, 5], degrees: ["1", "b3", "5", "b7", "11"], weight: 0.7 },
+    { id: "maj7add11", symbol: "maj7(add11)", aliases: ["maj7add11", "M7add11", "maj7add4"], name: "Major 7th Added 11th", cat: "extended", intervals: [0, 4, 7, 11, 5], degrees: ["1", "3", "5", "7", "11"], weight: 0.65 },
+    { id: "9sharp11", symbol: "9#11", aliases: ["9(#11)", "9+11"], name: "9th Sharp 11", cat: "altered", intervals: [0, 4, 7, 10, 2, 6], degrees: ["1", "3", "5", "b7", "9", "#11"], weight: 0.7 },
+    { id: "13sharp11", symbol: "13#11", aliases: ["13(#11)", "13+11"], name: "13th Sharp 11", cat: "altered", intervals: [0, 4, 7, 10, 2, 6, 9], degrees: ["1", "3", "5", "b7", "9", "#11", "13"], weight: 0.65 },
+    { id: "13sus4", symbol: "13sus4", aliases: ["13sus"], name: "13th Suspended 4th", cat: "extended", intervals: [0, 5, 7, 10, 2, 9], degrees: ["1", "4", "5", "b7", "9", "13"], weight: 0.65 },
+    { id: "7sus4b9", symbol: "7sus4b9", aliases: ["7susb9", "7sus4(b9)", "7sus(b9)"], name: "7th Suspended 4th Flat 9", cat: "altered", intervals: [0, 5, 7, 10, 1], degrees: ["1", "4", "5", "b7", "b9"], weight: 0.65 },
+    { id: "7b9sharp11", symbol: "7b9#11", aliases: ["7(b9#11)", "7-9+11"], name: "7th Flat 9 Sharp 11", cat: "altered", intervals: [0, 4, 7, 10, 1, 6], degrees: ["1", "3", "5", "b7", "b9", "#11"], weight: 0.62 },
+    { id: "7sharp9sharp11", symbol: "7#9#11", aliases: ["7(#9#11)", "7+9+11"], name: "7th Sharp 9 Sharp 11", cat: "altered", intervals: [0, 4, 7, 10, 3, 6], degrees: ["1", "3", "5", "b7", "#9", "#11"], weight: 0.62 },
+    { id: "maj11", symbol: "maj11", aliases: ["M11", "Δ11", "Maj11"], name: "Major 11th", cat: "extended", intervals: [0, 4, 7, 11, 2, 5], degrees: ["1", "3", "5", "7", "9", "11"], weight: 0.65 },
+    // Full 13th chords that also contain the 11th: same names as 13 / m13, not listed in the library
+    { id: "13full", symbol: "13", aliases: [], name: "Dominant 13th", cat: "extended", hidden: true, intervals: [0, 4, 7, 10, 2, 5, 9], degrees: ["1", "3", "5", "b7", "9", "11", "13"], weight: 0.66 },
+    { id: "m13full", symbol: "m13", aliases: [], name: "Minor 13th", cat: "extended", hidden: true, intervals: [0, 3, 7, 10, 2, 5, 9], degrees: ["1", "b3", "5", "b7", "9", "11", "13"], weight: 0.66 }
   ];
   const TEMPLATE_BY_ID = Object.fromEntries(CHORD_DEFINITIONS.map(t => [t.id, t]));
 
@@ -1256,10 +1280,12 @@
     if (t) return t;
     const noParens = q.replace(/[()]/g, '');
     if (noParens !== q) { t = exact(noParens); if (t) return t; }
-    // Case-insensitive fallback, but never let an uppercase "M" (major) collapse into "m" (minor)
+    // Case-insensitive fallback, but "m" (minor) and "M" (major) must never stand in for each other,
+    // e.g. "m7#5" must not match the alias "M7#5" (that was the Cm7#5 → Cmaj7#5 bug).
     if (/^M(?![aA])/.test(noParens)) return null;
     const lq = noParens.toLowerCase();
-    return CHORD_DEFINITIONS.find(c => c.symbol.toLowerCase() === lq || c.aliases.some(a => a.toLowerCase() === lq)) || null;
+    const sameM = a => !((noParens[0] === 'm' && a[0] === 'M') || (noParens[0] === 'M' && a[0] === 'm'));
+    return CHORD_DEFINITIONS.find(c => [c.symbol, ...c.aliases].some(a => a.toLowerCase() === lq && sameM(a))) || null;
   }
 
   /** "Am7", "C6/9", "D/F#", "Bb13", "C(add9)", "F♯m7♭5" → spec */
@@ -1273,12 +1299,16 @@
     let bassName = null;
     const sm = /^(.*)\/([A-Ga-g](?:##|bb|#|b)?)$/.exec(rest);
     if (sm) { rest = sm[1]; bassName = capNote(sm[2]); }
+    // Left-out notes: C7(no5), C7no5, C9(omit3), C7(no3,no5)
+    const omitTyped = [];
+    rest = rest.replace(/\(?\s*(?:no|omit)\s*(3|5)(?:\s*,?\s*(?:no|omit)?\s*(3|5))?\s*\)?/gi, (m, a, b) => { omitTyped.push(a); if (b) omitTyped.push(b); return ''; }).trim();
     const tmpl = findTemplate(rest);
     if (!tmpl) return null;
     const rootPc = noteNameToPc(rootName);
     const bassPc = bassName ? noteNameToPc(bassName) : rootPc;
     if (rootPc === undefined || bassPc === undefined) return null;
-    return { rootPc, rootName, tmpl, bassPc, bassName: bassName && bassPc !== rootPc ? bassName : null };
+    const omit = [...new Set(omitTyped)].filter(o => (o === '5' ? tmpl.degrees.includes('5') : tmpl.degrees.some(d => d === '3' || d === 'b3')));
+    return { rootPc, rootName, tmpl, bassPc, bassName: bassName && bassPc !== rootPc ? bassName : null, omit };
   }
 
   /** "C E G", "c, eb, g, bb", "E2 B2 G#3" → { pcs, bassPc, firstName } */
@@ -1309,6 +1339,19 @@
   /* ------------------------------------------------------------------
      5. ANALYSIS
      ------------------------------------------------------------------ */
+  /** Degrees a result leaves out that are worth telling the player about: "5", "3", "root" */
+  function omittedDegrees(tmpl, relSet) {
+    const out = [];
+    tmpl.intervals.forEach((iv, i) => {
+      if (relSet.has(iv)) return;
+      const d = tmpl.degrees[i];
+      if (iv === 0) out.push('root');
+      else if (d === '3' || d === 'b3') out.push('3');
+      else if (d === '5') out.push('5');
+    });
+    return out.sort((a, b) => ['root', '3', '5'].indexOf(a) - ['root', '3', '5'].indexOf(b));
+  }
+
   function buildResult(root, bass, tmpl, relSet, score, hint, bassNameOverride) {
     const isMinor = tmpl.degrees.includes('b3') && !tmpl.degrees.includes('3');
     const rootName = chooseRootName(root, isMinor, hint);
@@ -1319,7 +1362,7 @@
     });
     let bassName;
     const bassEntry = formula.find(f => f.pc === bass);
-    if (bassEntry) bassName = /^[A-G](##|bb)$/.test(bassEntry.spelled) ? COMMON_NAMES[bass] : bassEntry.spelled;
+    if (bassEntry) bassName = /^[A-G](##|bb)$/.test(bassEntry.spelled) || /^(B#|E#|Cb|Fb)$/.test(bassEntry.spelled) ? COMMON_NAMES[bass] : bassEntry.spelled;
     else if (bassNameOverride) bassName = bassNameOverride;
     else bassName = (AppState.spellingPref === 'flats' ? FLAT_NAMES : AppState.spellingPref === 'sharps' ? SHARP_NAMES : COMMON_NAMES)[bass];
     const name = rootName + tmpl.symbol;
@@ -1334,6 +1377,7 @@
       quality: tmpl.name,
       isMinor,
       formula,
+      omits: omittedDegrees(tmpl, relSet),
       isSlash: root !== bass,
       canonicalName: root !== bass ? `${name}/${bassName}` : name,
       pitchClasses: tmpl.intervals.map(i => mod12(root + i)),
@@ -1343,22 +1387,71 @@
     };
   }
 
+  const omitText = r => (r && r.omits && r.omits.length ? r.omits.map(o => `no ${o}`).join(', ') : '');
+
   function displayChordName(r) {
     if (!r) return '—';
     if (r.single) return fmtNote(r.rootName);
+    if (r.interval) return r.intervalName;
+    if (r.fallback) return `${fmtNote(r.rootName)} + ${r.others.map(fmtNote).join(' ')}`;
     const base = fmtNote(r.rootName) + r.symbol;
     return r.isSlash ? `${base}/${fmtNote(r.bassName)}` : base;
+  }
+
+  /** Name plus left-out notes, e.g. "C7 (no 5)" — for lists, exports and sharing */
+  function chordNameWithTags(r) {
+    const t = omitText(r);
+    return t ? `${displayChordName(r)} (${t})` : displayChordName(r);
   }
 
   function fullChordName(r) {
     if (!r) return '';
     if (r.single) return `${fmtNote(r.rootName)} (single note)`;
-    return `${fmtNote(r.rootName)} ${r.quality}${r.isSlash ? ' over ' + fmtNote(r.bassName) : ''}`;
+    if (r.interval) return `${fmtNote(r.rootName)} up to ${fmtNote(r.others[0])} · add a note to make a chord`;
+    if (r.fallback) return `${fmtNote(r.rootName)} with ${r.others.map(fmtNote).join(', ')} · no standard chord name`;
+    const words = { root: 'no root', 3: 'no 3rd', 5: 'no 5th' };
+    const om = (r.omits || []).map(o => words[o]).join(', ');
+    return `${fmtNote(r.rootName)} ${r.quality}${r.isSlash ? ' over ' + fmtNote(r.bassName) : ''}${om ? ', ' + om : ''}`;
+  }
+
+  const INTERVAL_NAMES = {
+    1: ['b2', 'Minor 2nd'], 2: ['2', 'Major 2nd'], 3: ['b3', 'Minor 3rd'], 4: ['3', 'Major 3rd'], 5: ['4', 'Perfect 4th'], 6: ['#4', 'Tritone'],
+    7: ['5', 'Perfect 5th'], 8: ['b6', 'Minor 6th'], 9: ['6', 'Major 6th'], 10: ['b7', 'Minor 7th'], 11: ['7', 'Major 7th']
+  };
+  // Chord types where a left-out perfect 5th keeps the name (6th chords keep it: a 6th with no 5th is an inverted triad)
+  const FIFTH_OPTIONAL_ADD = new Set(['add9', 'madd9', 'add11', 'madd11', 'addSharp11', 'addb9']);
+  // Only plain dominants may leave out the 3rd (C G Bb = C7 no 3)
+  const THIRD_OPTIONAL = new Set(['7', '9', '13', '13full']);
+
+  /** Name a group of notes that no chord type fits: the bass note as root, the rest by interval */
+  function looseResult(pcs, bass, hint) {
+    const rootName = chooseRootName(bass, false, hint);
+    const others = pcs.filter(p => p !== bass).sort((a, b) => mod12(a - bass) - mod12(b - bass));
+    const formula = [{ degree: '1', pc: bass, note: rootName, spelled: rootName }].concat(others.map(p => {
+      const deg = INTERVAL_NAMES[mod12(p - bass)][0];
+      const nm = spellDegree(rootName, deg, p);
+      return { degree: deg, pc: p, note: nm, spelled: nm };
+    }));
+    const otherNames = formula.slice(1).map(f => f.spelled);
+    const base = {
+      tmplId: null, tmpl: null, rootPitchClass: bass, bassPitchClass: bass, rootName, bassName: rootName, symbol: '', isMinor: false,
+      isSlash: false, formula, others: otherNames, omits: [], pitchClasses: [bass, ...others], score: 0, size: pcs.length, alternates: []
+    };
+    if (pcs.length === 2) {
+      const iv = INTERVAL_NAMES[mod12(others[0] - bass)][1];
+      return Object.assign(base, { interval: true, intervalName: iv, quality: iv, canonicalName: `${rootName}+${otherNames[0]}` });
+    }
+    return Object.assign(base, { fallback: true, quality: 'No standard name', canonicalName: `${rootName} + ${otherNames.join(' ')}` });
   }
 
   /**
-   * Find every template that fits the played pitch classes.
-   * Allowed omissions: perfect 5th (4+ note chords), natural 9th (6-note chords), root (4+ note chords, penalised).
+   * Find every chord type that fits the played pitch classes, likeliest first.
+   * Rules (roadmap phase 1):
+   *  - the bass note as root is preferred; simpler chords beat remote ones
+   *  - a perfect 5th may be left out of 7th, extended and add chords ("no 5"); a b5 or #5 may not
+   *  - the 3rd may be left out only of plain dominants ("no 3")
+   *  - a rootless reading needs 4+ notes, is labelled "no root" and is listed last
+   *  - two notes that make no chord are named as an interval; anything else unnamed becomes "root + notes"
    */
   function analyzePitchClasses(pcsIn, bassIn, hint, ignoreBass = false) {
     const pcs = Array.from(new Set((pcsIn || []).map(mod12)));
@@ -1369,7 +1462,7 @@
       const rootName = chooseRootName(pcs[0], false, hint);
       return [{
         single: true, tmplId: null, tmpl: null, rootPitchClass: pcs[0], bassPitchClass: pcs[0], rootName, bassName: rootName,
-        symbol: '', quality: 'Single note', isMinor: false, isSlash: false, canonicalName: rootName,
+        symbol: '', quality: 'Single note', isMinor: false, isSlash: false, canonicalName: rootName, omits: [],
         formula: [{ degree: '1', pc: pcs[0], note: rootName, spelled: rootName }],
         pitchClasses: [pcs[0]], score: 1, size: 1, alternates: []
       }];
@@ -1384,20 +1477,25 @@
         for (const i of rel) if (!tset.has(i)) { extra = true; break; }
         if (extra) continue;
 
-        const big = tmpl.intervals.length >= 4;
+        const size = tmpl.intervals.length;
+        const big = size >= 4;
+        const hasSeventh = tmpl.degrees.some(d => d === '7' || d === 'b7' || d === 'bb7');
         const missing = tmpl.intervals.filter(i => !rel.has(i));
-        let penalty = 0, ok = true;
+        let penalty = 0, ok = true, no3 = false, no5 = false;
         for (const i of missing) {
           const deg = tmpl.degrees[tmpl.intervals.indexOf(i)];
-          const hasSeventh = tmpl.degrees.some(d => d === '7' || d === 'b7' || d === 'bb7');
-          if (i === 7 && big && deg === '5' && (hasSeventh || tmpl.intervals.length >= 5)) penalty += 0.06;
-          else if (i === 2 && tmpl.intervals.length >= 6 && deg === '9') penalty += 0.06;
-          else if (i === 0 && big && rel.size >= 4) penalty += 0.3; // rootless voicings only from 4+ notes
+          if (i === 7 && deg === '5' && big && (hasSeventh || size >= 5 || FIFTH_OPTIONAL_ADD.has(tmpl.id))) { penalty += 0.12; no5 = true; }
+          else if (deg === '9' && size >= 6) penalty += 0.10;
+          else if (deg === '11' && size >= 7) penalty += 0.05;
+          else if (deg === '3' && THIRD_OPTIONAL.has(tmpl.id)) { penalty += 0.25; no3 = true; }
+          else if (i === 0 && big && rel.size >= 4) penalty += 0.45;
           else { ok = false; break; }
         }
         if (!ok) continue;
         if (missing.length && rel.size < 3) continue;
+        if (no3 && no5) continue; // too little left to call it that chord
         if (missing.includes(0) && missing.length > 1 && rel.size < 4) continue;
+        penalty += 0.015 * (size - 3); // simpler chords first when everything else is equal
 
         if (ignoreBass) {
           results.push(buildResult(root, root, tmpl, rel, tmpl.weight - penalty, hint));
@@ -1408,11 +1506,17 @@
       }
     }
 
+    if (!results.length) return [looseResult(pcs, bass, hint)];
+
     results.sort((a, b) => (b.score - a.score) || (a.size - b.size));
     const seen = new Set();
     const unique = results.filter(r => (seen.has(r.canonicalName) ? false : (seen.add(r.canonicalName), true)));
-    if (unique.length) unique[0].alternates = unique.slice(1, 5);
-    return unique;
+    // Rootless readings always come after the ones that contain their root
+    const head = unique[0];
+    const rest = unique.slice(1);
+    const ordered = [head, ...rest.filter(r => !r.omits.includes('root')), ...rest.filter(r => r.omits.includes('root'))];
+    ordered[0].alternates = ordered.slice(1, 5);
+    return ordered;
   }
 
   /* ------------------------------------------------------------------
@@ -1511,6 +1615,7 @@
         const deg = tmpl.degrees[i];
         if (iv === 7 && deg === '5' && tmpl.intervals.length >= 4) optional.add(mod12(root + 7));
         if (iv === 2 && deg === '9' && tmpl.intervals.length >= 6) optional.add(mod12(root + 2));
+        if (iv === 5 && deg === '11' && tmpl.intervals.length >= 7) optional.add(mod12(root + 5));
       });
     }
     const required = new Set([...chordPcs].filter(p => !optional.has(p)));
@@ -1623,14 +1728,25 @@
     return { rootPitchClass: r.rootPitchClass, bassPitchClass: r.bassPitchClass, pitchClasses: r.pitchClasses, tmplId: r.tmplId };
   }
 
+  /** Intervals a spec leaves out on purpose, e.g. C7(no5) → the 5th */
+  function specOmitIntervals(spec) {
+    const out = new Set();
+    (spec.omit || []).forEach(o => spec.tmpl.degrees.forEach((d, i) => {
+      if ((o === '5' && d === '5') || (o === '3' && (d === '3' || d === 'b3'))) out.add(spec.tmpl.intervals[i]);
+    }));
+    return out;
+  }
+
   function chordLikeFromSpec(spec) {
-    return { rootPitchClass: spec.rootPc, bassPitchClass: spec.bassPc, pitchClasses: spec.tmpl.intervals.map(i => mod12(spec.rootPc + i)), tmplId: spec.tmpl.id };
+    const om = specOmitIntervals(spec);
+    return { rootPitchClass: spec.rootPc, bassPitchClass: spec.bassPc, pitchClasses: spec.tmpl.intervals.filter(i => !om.has(i)).map(i => mod12(spec.rootPc + i)), tmplId: spec.tmpl.id };
   }
 
   function specNameOf(spec) {
     const isMinor = spec.tmpl.degrees.includes('b3') && !spec.tmpl.degrees.includes('3');
     const rootName = spec.rootName || chooseRootName(spec.rootPc, isMinor, null);
-    const base = rootName + spec.tmpl.symbol;
+    const om = (spec.omit || []).length ? `(${spec.omit.map(o => 'no' + o).join(',')})` : '';
+    const base = rootName + spec.tmpl.symbol + om;
     if (spec.bassPc === spec.rootPc) return base;
     const res = buildResult(spec.rootPc, spec.bassPc, spec.tmpl, new Set(spec.tmpl.intervals), 0, { pc: spec.rootPc, name: rootName }, spec.bassName);
     return `${base}/${res.bassName}`;
@@ -2010,7 +2126,7 @@
     AppState.rootHint = null; AppState.loadedSpec = null;
     setFrets(vs[0].frets);
     analyzeAndRender();
-    showToast(best ? `Identified ${displayChordName(AppState.currentResult)}` : 'Notes loaded (no standard chord name)');
+    showToast(`Identified ${chordNameWithTags(AppState.currentResult)}`);
     return true;
   }
 
@@ -2034,7 +2150,7 @@
   function currentSpec() {
     const r = AppState.currentResult;
     if (!r || !r.tmpl) return null;
-    return { rootPc: r.rootPitchClass, rootName: r.rootName, tmpl: r.tmpl, bassPc: r.bassPitchClass, bassName: r.isSlash ? r.bassName : null };
+    return { rootPc: r.rootPitchClass, rootName: r.rootName, tmpl: r.tmpl, bassPc: r.bassPitchClass, bassName: r.isSlash ? r.bassName : null, omit: (r.omits || []).filter(o => o !== 'root') };
   }
 
   /* ------------------------------------------------------------------
@@ -2128,6 +2244,7 @@
     };
 
     if (!r) {
+      $('main-chord-omit').classList.add('hidden');
       if (AppState.playedPcs.length) {
         nameEl.textContent = '?';
         addLine('No standard name', { muted: true });
@@ -2140,11 +2257,14 @@
     }
 
     nameEl.textContent = displayChordName(r);
+    const tag = $('main-chord-omit');
+    tag.textContent = omitText(r);
+    tag.classList.toggle('hidden', !omitText(r));
     $('chord-name-btn').title = `${fullChordName(r)} – tap to play`;
 
     const alts = r.alternates || [];
     if (alts.length) {
-      alts.slice(0, 2).forEach(alt => addLine(displayChordName(alt), {
+      alts.slice(0, 2).forEach(alt => addLine(chordNameWithTags(alt), {
         click: () => {
           AppState.rootHint = { pc: alt.rootPitchClass, name: alt.rootName };
           AppState.loadedSpec = { rootPc: alt.rootPitchClass, tmplId: alt.tmplId, bassPc: alt.bassPitchClass, bassName: alt.isSlash ? alt.bassName : null, sig: AppState.frets.join(',') };
@@ -2563,7 +2683,7 @@
       html += `<div class="neck-inlay">${INLAYS[fr] || ''}</div></div>`;
     }
     $('neck-grid').innerHTML = html;
-    $('neck-chord-lbl').textContent = AppState.currentResult ? displayChordName(AppState.currentResult) : (AppState.playedPcs.length ? '?' : '—');
+    $('neck-chord-lbl').textContent = AppState.currentResult ? chordNameWithTags(AppState.currentResult) : (AppState.playedPcs.length ? '?' : '—');
     $('neck-shape-lbl').textContent = `${shapeCode(AppState.frets)}${AppState.capo ? ' · capo ' + AppState.capo : ''}`;
     renderPluckRow($('neck-pluck-row'));
   }
@@ -2808,7 +2928,7 @@
      ------------------------------------------------------------------ */
   function libTemplates() {
     const q = AppState.libFilterQuery.trim().toLowerCase();
-    return CHORD_DEFINITIONS.filter(c => {
+    return CHORD_DEFINITIONS.filter(c => !c.hidden).filter(c => {
       const matchCat = AppState.selectedLibCat === 'all' || c.cat === AppState.selectedLibCat;
       const matchQ = !q || c.symbol.toLowerCase().includes(q) || c.name.toLowerCase().includes(q) || c.aliases.some(a => a.toLowerCase().includes(q));
       return matchCat && matchQ;
@@ -2884,7 +3004,7 @@
     const rootPc = mod12(spec.rootPc + shift);
     const bassPc = mod12(spec.bassPc + shift);
     const isMinor = spec.tmpl.degrees.includes('b3') && !spec.tmpl.degrees.includes('3');
-    return { rootPc, rootName: chooseRootName(rootPc, isMinor, null), tmpl: spec.tmpl, bassPc, bassName: null };
+    return { rootPc, rootName: chooseRootName(rootPc, isMinor, null), tmpl: spec.tmpl, bassPc, bassName: null, omit: spec.omit };
   }
 
   function openTransposeModal() {
@@ -2951,13 +3071,15 @@
     subs.innerHTML = ''; capoEl.innerHTML = ''; scalesEl.innerHTML = '';
 
     if (!chord || !chord.tmpl) {
-      card.innerHTML = `<p class="muted" style="font-size:15px">Put a chord on the fretboard (or load one from the Library) to see substitutions, capo shapes and scales.</p>`;
+      card.innerHTML = chord && !chord.single
+        ? `<p class="muted" style="font-size:15px"><b class="serif" style="font-size:20px;color:var(--text-main)">${escapeHtml(displayChordName(chord))}</b><br>${escapeHtml(fullChordName(chord))}. Substitutions and capo shapes need a named chord.</p>`
+        : `<p class="muted" style="font-size:15px">Put a chord on the fretboard (or load one from the Library) to see substitutions, capo shapes and scales.</p>`;
       subs.appendChild(emptyLi('No chord selected'));
       capoEl.appendChild(emptyLi('No chord selected'));
       return;
     }
 
-    card.innerHTML = `<div class="tool-chord"><div class="info"><div class="nm">${escapeHtml(displayChordName(chord))}</div><div class="muted truncate" style="font-size:14px">${escapeHtml(fullChordName(chord))} · ${escapeHtml(shapeCode(AppState.frets))}</div></div>
+    card.innerHTML = `<div class="tool-chord"><div class="info"><div class="nm">${escapeHtml(chordNameWithTags(chord))}</div><div class="muted truncate" style="font-size:14px">${escapeHtml(fullChordName(chord))} · ${escapeHtml(shapeCode(AppState.frets))}</div></div>
       <button class="mc-btn mc-btn-primary" id="tools-play-btn" aria-label="Play chord"><svg class="mc-ico" style="width:18px;height:18px"><use href="#i-play"/></svg>Play</button></div>`;
     $('tools-play-btn').onclick = () => playFretboard();
 
@@ -3031,7 +3153,7 @@
 
   function openCagedModal() {
     const chord = AppState.currentResult;
-    if (!chord || chord.single) { showToast('Put a chord on the fretboard first'); return; }
+    if (!chord || chord.single || !chord.tmpl) { showToast('Put a named chord on the fretboard first'); return; }
     const container = $('caged-shapes-scroll');
     container.innerHTML = '';
     $('caged-active-chord-lbl').textContent = fullChordName(chord);
@@ -3118,7 +3240,7 @@
       ctx.fillStyle = textCol;
       ctx.textAlign = 'center';
       ctx.font = 'bold 44px ui-serif, "New York", Georgia, serif';
-      ctx.fillText(AppState.currentResult ? displayChordName(AppState.currentResult) : 'Chordilisor', 300, 70);
+      ctx.fillText(AppState.currentResult ? chordNameWithTags(AppState.currentResult) : 'Chordilisor', 300, 70);
       ctx.drawImage(img, 42, 100, 516, 684);
       ctx.fillStyle = mutedCol;
       ctx.font = '18px -apple-system, "Segoe UI", Roboto, sans-serif';
@@ -3140,7 +3262,7 @@
     const textCol = cs.getPropertyValue('--text-main').trim() || '#1F3449';
     const mutedCol = cs.getPropertyValue('--text-muted').trim() || '#56697D';
     const inner = resolveCssVars(createFretboardSVG(AppState.frets, { width: 172, height: 228, baseFret: AppState.baseFret })).replace('<svg ', '<svg x="14" y="44" ');
-    const title = AppState.currentResult ? displayChordName(AppState.currentResult) : 'Chordilisor';
+    const title = AppState.currentResult ? chordNameWithTags(AppState.currentResult) : 'Chordilisor';
     const foot = `${tuningObj().name}${AppState.capo ? ' · Capo ' + AppState.capo : ''} · ${shapeCode(AppState.frets)}`;
     const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="400" height="606" viewBox="0 0 200 303">
@@ -3228,7 +3350,7 @@
     AppState.favorites.push({ name: r.canonicalName, frets: AppState.frets.slice(), tuning: AppState.tuning, capo: AppState.capo, t: Date.now() });
     renderSaved();
     saveState();
-    showToast(`Saved ${displayChordName(r)}`, { action: 'View', onAction: () => goTab('saved') });
+    showToast(`Saved ${chordNameWithTags(r)}`, { action: 'View', onAction: () => goTab('saved') });
   }
 
   /* ------------------------------------------------------------------
@@ -3281,7 +3403,7 @@
     $('piano-notes-lbl').textContent = notes.length
       ? notes.map(m => fmtNote(res && res.formula ? (res.formula.find(f => f.pc === mod12(m))?.spelled || COMMON_NAMES[mod12(m)]) : COMMON_NAMES[mod12(m)])).join(' ')
       : 'No keys selected';
-    $('piano-chord-lbl').textContent = res ? displayChordName(res) : (notes.length ? '?' : '—');
+    $('piano-chord-lbl').textContent = res ? chordNameWithTags(res) : (notes.length ? '?' : '—');
   }
 
   function openPiano(opts) {

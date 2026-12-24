@@ -4,7 +4,7 @@
 
 ### ▶️ [Open Chordilisor](https://sampatwardhan100-lab.github.io/Chordilisor/)
 
-![Version](https://img.shields.io/badge/version-2.0.0-2C5A7D) ![Platform](https://img.shields.io/badge/works%20on-iPhone%20·%20iPad%20·%20Mac%20·%20Android-5E758C) ![Offline](https://img.shields.io/badge/works-offline-E67E43) ![Mobile Core](https://img.shields.io/badge/design-Mobile%20Core-36698F)
+![Version](https://img.shields.io/badge/version-2.1.0-2C5A7D) ![Platform](https://img.shields.io/badge/works%20on-iPhone%20·%20iPad%20·%20Mac%20·%20Android-5E758C) ![Offline](https://img.shields.io/badge/works-offline-E67E43) ![Mobile Core](https://img.shields.io/badge/design-Mobile%20Core-36698F)
 
 ---
 
@@ -43,6 +43,7 @@ After the first visit the app opens and works offline (chords, sounds, saved ite
 
 ## What's new
 
+- **v2.1.0** – Smarter chord names (roadmap phase 1): "no 5" / "no 3" / "no root" tags, rootless names listed last, two notes named as an interval, a "root + notes" name instead of `?`, 17 new chord types (add#11, add(b9), m(add11), m7#5, maj11, 9#11, 13#11, 13sus4…), typed `C7(no5)` understood, and the `Cm7#5` → Cmaj7#5 bug fixed
 - **v2.0.0** – Rebuilt on **Mobile Core**: bottom bar (Chord · Library · Saved · Tools · Settings) that becomes a side rail on iPad/Mac; every pop-up is a bottom sheet you can drag down or close with Back; Saved list with swipe-to-remove and Undo; light/dark follows your phone (5 colour themes still available); system fonts, 16px inputs, 48px tap targets, safe areas; installable app with icon, works offline. The previous version stays at [`v1/`](https://sampatwardhan100-lab.github.io/Chordilisor/v1/)
 - **v1.8.0** – Interval dot labels, string vibration on strum, full 15-fret neck with single-string plucking, shape code + bass note readout, SVG export, wide-screen studio panel
 - **v1.7.0** – Account & sync: Google or email sign-in, cloud sync via Firestore, works offline and catches up later

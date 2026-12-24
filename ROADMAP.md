@@ -1,6 +1,6 @@
 # Chordilisor roadmap: as good as Oolimo, then better
 
-Written 24 Dec 2026 against **v2.0.0**. The gaps below come from reading the code and running the app's own chord engine on test chords. Tick items off as they ship.
+Written 24 Dec 2026 against **v2.0.0**. **Phase 1 shipped in v2.1.0** (24 Dec 2026). The gaps below come from reading the code and running the app's own chord engine on test chords. Tick items off as they ship.
 
 **Goal:** tap any shape and get the name a good guitarist would give it, with a clear reason, faster than anywhere else. Keep the current layout and keep it uncluttered.
 
@@ -8,11 +8,11 @@ Written 24 Dec 2026 against **v2.0.0**. The gaps below come from reading the cod
 
 Oolimo's column comes from the text of its analyser web page, not from hands-on testing. "Not seen" means the page doesn't mention it; its mobile app may differ.
 
-| | Chordilisor v2.0.0 | Oolimo analyser page |
+| | Chordilisor v2.1.0 | Oolimo analyser page |
 |---|---|---|
 | Name from fretboard, slash chords, alternate names | Yes | Yes |
 | Notes and intervals on the diagram | Yes, plus fingers | Yes |
-| Marks left-out notes ("omit" / "no") | Pill is greyed, name says nothing | Yes |
+| Marks left-out notes ("omit" / "no") | Yes: "no 5" / "no 3" / "no root" tag beside the name | Yes |
 | Warnings about the chord | No | Yes |
 | Letters or icons (maj / Δ) | Types both, shows letters only | Yes |
 | Short or detailed names | No | Yes |
@@ -28,16 +28,16 @@ Oolimo's column comes from the text of its analyser web page, not from hands-on 
 ## Phase 1: naming accuracy
 
 ### Fix
-- [ ] **Bug: typing `Cm7#5` loads Cmaj7#5.** The case-insensitive fallback in `findTemplate` matches `m7#5` to the alias `M7#5`. Never let lowercase `m` match uppercase `M`.
-- [ ] **Two notes get no name** unless they form a power chord. Show the interval, e.g. C + E = "Major 3rd".
-- [ ] **Simple added-note chords get far-fetched names** (see tests). Prefer the bass note as root and few missing notes over a rootless or remote chord.
-- [ ] **Rootless names look like normal ones.** C E G Bb offers F#7b5b9/C as an alternative without saying F# isn't played. Label these "no root" and list them last.
+- [x] **Bug: typing `Cm7#5` loads Cmaj7#5.** The case-insensitive fallback in `findTemplate` matches `m7#5` to the alias `M7#5`. Never let lowercase `m` match uppercase `M`.
+- [x] **Two notes get no name** unless they form a power chord. Show the interval, e.g. C + E = "Major 3rd".
+- [x] **Simple added-note chords get far-fetched names** (see tests). Prefer the bass note as root and few missing notes over a rootless or remote chord.
+- [x] **Rootless names look like normal ones.** C E G Bb offers F#7b5b9/C as an alternative without saying F# isn't played. Label these "no root" and list them last.
 
 ### Add
-- [ ] "no 5" / "no 3" / "no root" as a small label beside the name. The chord symbol itself stays the same.
-- [ ] Missing chord types: add#11, add(b9), m(b6), m7#5, maj7b5, maj7sus2, 6sus4, m7add11, maj7add11, 9#11, 13#11, 13sus4, 7sus4b9, 7b9#11, 7#9#11, maj11.
-- [ ] Understand typed `no5`, `no3` and `omit5`, e.g. `C7(no5)`.
-- [ ] Use a "root + notes" fallback instead of `?` when no standard name fits.
+- [x] "no 5" / "no 3" / "no root" as a small label beside the name. The chord symbol itself stays the same.
+- [x] Missing chord types: add#11, add(b9), m(b6), m7#5, maj7b5, maj7sus2, 6sus4, m7add11, maj7add11, 9#11, 13#11, 13sus4, 7sus4b9, 7b9#11, 7#9#11, maj11.
+- [x] Understand typed `no5`, `no3` and `omit5`, e.g. `C7(no5)`.
+- [x] Use a "root + notes" fallback instead of `?` when no standard name fits.
 
 ### Rules
 1. Name order: root, quality, extension, alterations, bass.
@@ -47,22 +47,30 @@ Oolimo's column comes from the text of its analyser web page, not from hands-on 
 
 ### Tests
 
-| Notes, lowest first | v2.0.0 says | Should say |
+| Notes, lowest first | v2.0.0 said | v2.1.0 says (all pass) |
 |---|---|---|
-| C E Bb | C7 | C7 (no 5) |
-| C E | ? | Major 3rd |
-| C D E | D7sus2/C | Cadd9 (no 5) |
-| C E G F# | D11/C | Cadd#11 |
-| C Db E G | C#dimMaj7/B# | C(addb9) |
-| C Eb G F | F7sus2/C | Cm(add11) |
-| C E G B F | ? | Cmaj7(add11) |
-| C E G Bb D F# | ? | C9#11 |
-| C E G Bb D F A | ? | C13 |
-| E G C | C/E | C/E (correct) |
-| C E G A | C6, alt Am7/C | C6, alt Am7/C (correct) |
-| C Eb Gb Bb | Cm7b5, alt Ebm6/C | Cm7b5, alt Ebm6/C (correct) |
+| C E Bb | C7 | C7 (no 5) ✅ |
+| C E | ? | Major 3rd ✅ |
+| C D E | D7sus2/C | Cadd9 (no 5) ✅ |
+| C E G F# | D11/C | Cadd#11 ✅ |
+| C Db E G | C#dimMaj7/B# | Cadd(b9) ✅ |
+| C Eb G F | F7sus2/C | Cm(add11) ✅ |
+| C E G B F | ? | Cmaj7(add11) ✅ |
+| C E G Bb D F# | ? | C9#11 ✅ |
+| C E G Bb D F A | ? | C13 ✅ |
+| E G C | C/E | C/E ✅ |
+| C E G A | C6, alt Am7/C | C6, alt Am7/C ✅ |
+| C Eb Gb Bb | Cm7b5, alt Ebm6/C | Cm7b5, alt Ebm6/C ✅ |
 
-**Coverage with C in the bass:** 28 of 55 three-note sets, 115 of 165 four-note sets and 135 of 330 five-note sets get a name. Many of the rest are clusters nobody plays, so aim for every *playable* shape, not 100%.
+**Coverage with C in the bass:** v2.0.0 named 28 of 55 three-note sets, 115 of 165 four-note sets and 135 of 330 five-note sets. **v2.1.0 names 43/55, 119/165 and 145/330**, and every other set now gets a "root + notes" name instead of `?`. Many of the rest are clusters nobody plays, so aim for every *playable* shape, not 100%.
+
+### What shipped in v2.1.0 (notes for later)
+- Scoring: bass note as root +0.30; left-out 5th −0.12, 9th −0.10, 11th −0.05, 3rd −0.25, root −0.45; −0.015 per chord tone above three, so simpler names win ties.
+- A 6th chord still needs its 5th (C E A is Am/C, not C6 no 5). The 3rd may only be left out of plain dominants (7, 9, 13). Readings missing both 3rd and 5th are dropped.
+- 17 new chord types, plus hidden full 13ths that include the 11th (they show as 13 / m13 and stay out of the Library).
+- Typed `C7(no5)`, `C7no5`, `C9(no3)` load voicings without that note and keep the tag through Transpose.
+- The common open C7 shape `x32310` has no G, so it now reads **C7** with a small **no 5** tag. That is correct, but watch whether it feels noisy.
+- Unchanged: G still ranks `320003` and `320033` first.
 
 ## Phase 2: explain and compare
 

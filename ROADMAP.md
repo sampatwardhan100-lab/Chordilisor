@@ -8,22 +8,23 @@ Written 24 Dec 2026 against **v2.0.0**. **Phase 1 shipped in v2.1.0, Phase 2 in 
 
 Oolimo's column comes from the text of its analyser web page, not from hands-on testing. "Not seen" means the page doesn't mention it; its mobile app may differ.
 
-| | Chordilisor v2.1.0 | Oolimo analyser page |
+| | Chordilisor v2.4.0 | Oolimo analyser page |
 |---|---|---|
-| Name from fretboard, slash chords, alternate names | Yes | Yes |
+| Name from fretboard, slash chords, alternate names | Yes, up to 8 names | Yes |
 | Notes and intervals on the diagram | Yes, plus fingers | Yes |
-| Marks left-out notes ("omit" / "no") | Yes: "no 5" / "no 3" / "no root" tag beside the name | Yes |
-| Warnings about the chord | No | Yes |
-| Letters or icons (maj / Δ) | Types both, shows letters only | Yes |
-| Short or detailed names | No | Yes |
-| Compare slots | No | Yes, 9 |
-| Custom tuning | No, 7 fixed tunings | Tuning manager |
+| Marks left-out notes ("omit" / "no") | Yes: "no 5" / "no 3" / "no root" tag | Yes |
+| Warnings about the chord | Yes, with a "why this name" explanation | Yes |
+| Letters or icons (maj / Δ) | Yes | Yes |
+| Short or detailed names | Yes | Yes |
+| Compare slots | Yes, 4 on phone / 8 on iPad and Mac | Yes, 9 |
+| Custom tuning | Yes, saved by name and synced | Tuning manager |
+| Voicing filters (shells, triads, drop 2/3, CAGED) | Yes | Not seen |
 | Type a chord or note list | Yes | Not seen |
-| Piano input | Yes | Not seen |
-| Capo, left-handed, share link | Yes | Not seen |
-| Modelled sounds, offline, cloud sync | Yes | Not seen |
+| Piano, MIDI keyboard, mic input | Yes (mic in beta) | Not seen |
+| Capo in any tuning, left-handed, share link | Yes | Not seen |
+| Recorded sounds, offline, cloud sync, PDF sheet | Yes | Not seen |
 
-**In short:** we already lead on input, sound and tools. Oolimo leads on how carefully it names and explains a chord, so that comes first.
+**In short:** phases 1–4 are done (photo import skipped). We now match Oolimo on naming and explaining, and lead on input, voicings, sound and tools.
 
 ## Phase 1: naming accuracy
 
@@ -108,7 +109,7 @@ All five shapes in the table above are now offered (C7 `8x89xx` and `x323xx`, Cm
 - [x] MIDI keyboard input: Tools → Piano & MIDI keyboard → Connect. Held keys show live with the chord name; the real lowest key is the bass. Chrome and Edge (computer, Android) only: Safari, iPhone and iPad have no Web MIDI.
 - [x] Mic detection (beta): Tools → Listen, or the + input menu. Single note: name, octave, Hz and cents. Chord: spectral peaks folded into 12 notes with overtone suppression, held until stable, then "Use this chord". Tested on synthetic chords (C, Am, Dm, E, D7, Cmaj7, G7 all correct); needs real-guitar testing.
 - [x] Custom tunings, saved by name: Settings → tuning list → "＋ New custom tuning…" (3–7 strings, note and octave per string, hear the strings). Edit and delete with Undo. Synced with sign-in.
-- [ ] Photo of a chord diagram into the library. **Not done:** reading dots off a photo reliably needs an image-recognition model, which a single offline page can't carry. Options later: a small on-device model, or sending the photo to an AI API (needs a key and a server).
+- [ ] ~~Photo of a chord diagram into the library~~ **Skipped for now (25 Dec 2026).** reading dots off a photo reliably needs an image-recognition model, which a single offline page can't carry. Options later: a small on-device model, or sending the photo to an AI API (needs a key and a server).
 - [x] PDF export of a page of chords: Saved → Print / PDF, or Tools → Chord sheet. Favourites, Compare slots, or every position of the current chord; 4 per row on A4 in ink-friendly colours. Save as PDF from the print dialog.
 - [x] Capo shapes in every tuning, not only standard: the capo helper now searches capo 1–9 in the current tuning (including custom ones) for easy open-string shapes, and shows the shape to play.
 

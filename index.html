@@ -10,7 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Chordilisor">
-  <title>Chordilisor - Precision Chord Analyser v2.4.1</title>
+  <title>Chordilisor - Precision Chord Analyser v2.4.2</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -493,6 +493,11 @@
 
     /* Full neck */
     #neck-grid { border: 1px solid var(--border); border-radius: var(--radius-md); overflow-y: auto; min-height: 200px; }
+    #neck-grid.horiz { overflow: visible; min-height: 0; padding: 6px 4px 2px; background: var(--card-bg); }
+    #neck-grid.horiz svg { display: block; width: 100%; height: auto; }
+    #neck-grid.horiz .nz { cursor: pointer; }
+    #neck-grid.horiz .nz:hover { fill: var(--interactive-hover); }
+    #neck-modal.wide .mc-sheet { max-width: min(1180px, calc(var(--app-w, 100vw) - 48px)); }
     .neck-row { display: grid; border-bottom: 1px solid var(--border); }
     .neck-row.win { background: var(--interactive-hover); }
     .neck-head { position: sticky; top: 0; z-index: 2; background: var(--surface-2); }
@@ -865,7 +870,7 @@
 
         <div class="mc-section-label"><span>About</span></div>
         <div class="mc-card">
-          <div style="display:flex;justify-content:space-between;align-items:center"><b class="serif" style="font-size:18px">Chordilisor</b><span class="chip sm static">v2.4.1</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center"><b class="serif" style="font-size:18px">Chordilisor</b><span class="chip sm static">v2.4.2</span></div>
           <p class="small muted" style="margin-top:6px;font-size:14px;line-height:20px">Precision chord analyser with physically-modelled guitar sounds, playable-voicing search and a CAGED explorer. Built on Mobile Core.</p>
           <p class="small muted" style="margin-top:6px"><span id="about-sync-lbl">Settings saved on this device</span> · <a href="v1/" style="color:var(--accent-ink)">Open previous version (v1.8)</a></p>
           <p class="small muted" style="margin-top:6px">Recorded sounds: MusyngKite and FluidR3 GM soundfonts via the midi-js-soundfonts project (CC BY-SA 3.0 / MIT).</p>
@@ -1038,7 +1043,7 @@
   <div id="neck-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="neck-title">
     <div class="mc-sheet">
       <div class="mc-grabber"></div>
-      <div class="mc-sheet-head"><div style="flex:1;min-width:0"><h3 id="neck-title">Full neck</h3><p class="truncate">Tap a fret to add or remove a note · tap a fret number to move the diagram</p></div><button data-close="neck-modal" class="mc-iconbtn" aria-label="Close"><svg class="mc-ico"><use href="#i-x"/></svg></button></div>
+      <div class="mc-sheet-head"><div style="flex:1;min-width:0"><h3 id="neck-title">Full neck</h3><p class="truncate">Tap a fret to add or remove a note · tap a fret number to move the main diagram there</p></div><button data-close="neck-modal" class="mc-iconbtn" aria-label="Close"><svg class="mc-ico"><use href="#i-x"/></svg></button></div>
       <div class="mc-sheet-body">
         <div class="preview-box"><span id="neck-chord-lbl" class="nm">—</span><span id="neck-shape-lbl" class="small muted mono"></span></div>
         <div id="neck-grid" class="thin-scroll"></div>
@@ -1065,7 +1070,7 @@
   /* ------------------------------------------------------------------
      1. NOTE NAMES & SPELLING
      ------------------------------------------------------------------ */
-  const APP_VERSION = '2.4.1';
+  const APP_VERSION = '2.4.2';
   const STORAGE_KEY = 'chordilisor.state.v1';
 
   const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -3303,7 +3308,77 @@
   const NECK_FRETS = 15;
   const INLAYS = { 3: '•', 5: '•', 7: '•', 9: '•', 12: '••', 15: '•' };
 
+  /** Wide screens: a real-looking horizontal neck, every fret visible, frets narrowing up the neck */
+  function neckIsWide() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--app-w')) >= 820 || (window.innerWidth >= 820 && !document.documentElement.style.getPropertyValue('--app-w')); }
+  function renderNeckHorizontal() {
+    const t = tuningObj(), n = t.midis.length, lefty = AppState.lefty;
+    const fingers = autoFingers(AppState.frets).fingers;
+    const winEnd = AppState.baseFret + AppState.visibleFrets - 1;
+    const W = 1100, top = 30, gap = n > 6 ? 30 : 36, H = top + (n - 1) * gap + 44;
+    const openW = 74, nutX = openW + 6, endX = W - 12;
+    const span = 1 - Math.pow(2, -NECK_FRETS / 12);
+    const fx = k => nutX + (endX - nutX) * (1 - Math.pow(2, -k / 12)) / span; // real fret spacing
+    const X = x => (lefty ? W - x : x);
+    const yOf = s => top + (n - 1 - s) * gap; // highest string on top, as on a chord chart
+    const mid = (a, b) => (a + b) / 2;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Full neck, frets 0 to ${NECK_FRETS}" font-family="${SVG_SANS}">`;
+    // highlighted window that the main diagram shows
+    const wa = fx(AppState.baseFret - 1), wb = fx(Math.min(NECK_FRETS, winEnd));
+    svg += `<rect x="${Math.min(X(wa), X(wb))}" y="${top - 14}" width="${Math.abs(X(wb) - X(wa))}" height="${(n - 1) * gap + 28}" rx="8" fill="var(--accent-soft)" opacity=".55"/>`;
+    // inlays
+    const midY = mid(yOf(0), yOf(n - 1));
+    [3, 5, 7, 9, 15].forEach(k => { svg += `<circle cx="${X(mid(fx(k - 1), fx(k)))}" cy="${midY}" r="6" fill="var(--border-strong)" opacity=".6"/>`; });
+    [yOf(0) - gap * 1.0, yOf(n - 1) + gap * 1.0].forEach(() => {});
+    svg += `<circle cx="${X(mid(fx(11), fx(12)))}" cy="${mid(yOf(0), midY)}" r="6" fill="var(--border-strong)" opacity=".6"/><circle cx="${X(mid(fx(11), fx(12)))}" cy="${mid(midY, yOf(n - 1))}" r="6" fill="var(--border-strong)" opacity=".6"/>`;
+    // frets and nut
+    for (let k = 1; k <= NECK_FRETS; k++) svg += `<line x1="${X(fx(k))}" x2="${X(fx(k))}" y1="${yOf(n - 1) - 8}" y2="${yOf(0) + 8}" stroke="var(--fret-wire)" stroke-width="2" opacity=".7"/>`;
+    svg += `<line x1="${X(nutX)}" x2="${X(nutX)}" y1="${yOf(n - 1) - 10}" y2="${yOf(0) + 10}" stroke="var(--text-main)" stroke-width="6" stroke-linecap="round"/>`;
+    // strings, thicker toward the bass
+    for (let s = 0; s < n; s++) {
+      const sw = (2.8 - (s * 1.8) / Math.max(1, n - 1)).toFixed(2);
+      svg += `<line x1="${X(nutX)}" x2="${X(endX)}" y1="${yOf(s)}" y2="${yOf(s)}" stroke="var(--fret-wire)" stroke-width="${sw}"/>`;
+    }
+    // fret numbers (tap to move the main diagram there)
+    for (let k = 1; k <= NECK_FRETS; k++) {
+      const inWin = k >= AppState.baseFret && k <= winEnd;
+      svg += `<g class="nz" onclick="jumpNeckWindow(${k})"><rect x="${Math.min(X(fx(k - 1)), X(fx(k)))}" y="${H - 30}" width="${Math.abs(X(fx(k)) - X(fx(k - 1)))}" height="28" fill="transparent"/><text x="${X(mid(fx(k - 1), fx(k)))}" y="${H - 10}" text-anchor="middle" font-size="14" font-weight="${inWin ? 700 : 500}" fill="${inWin ? 'var(--accent-ink)' : 'var(--text-muted)'}">${k}</text></g>`;
+    }
+    for (let s = 0; s < n; s++) {
+      const y = yOf(s), f = AppState.frets[s];
+      // open / muted zone with the string name
+      const openName = fmtNote(simpleNoteName(mod12(t.midis[s] + AppState.capo)));
+      const ox = X(openW / 2 - 6);
+      svg += `<g class="nz" onclick="onTopMarkerClick(${s})"><rect x="${lefty ? W - openW : 0}" y="${y - gap / 2}" width="${openW}" height="${gap}" fill="transparent"/>`;
+      svg += `<text x="${X(14)}" y="${y + 5}" text-anchor="middle" font-size="13" fill="var(--text-muted)">${n - s}</text>`;
+      if (f < 0) svg += `<text x="${ox + (lefty ? -6 : 6)}" y="${y + 6}" text-anchor="middle" font-size="18" font-weight="700" fill="var(--orange-menu)">✕</text>`;
+      else if (f === 0) svg += `<circle cx="${ox + (lefty ? -6 : 6)}" cy="${y}" r="12" fill="var(--card-bg)" stroke="var(--dot-fill)" stroke-width="2"/><text x="${ox + (lefty ? -6 : 6)}" y="${y + 4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-main)">${escapeHtml(dotLabelFor(s, 0, fingers, t, AppState.capo) || openName)}</text>`;
+      else svg += `<text x="${ox + (lefty ? -6 : 6)}" y="${y + 5}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--text-muted)">${escapeHtml(openName)}</text>`;
+      svg += `</g>`;
+      // tappable fret cells + the dot
+      for (let k = 1; k <= NECK_FRETS; k++) {
+        const a = X(fx(k - 1)), b = X(fx(k));
+        svg += `<rect class="nz" x="${Math.min(a, b)}" y="${y - gap / 2}" width="${Math.abs(b - a)}" height="${gap}" fill="transparent" onclick="onFretCellClick(${s}, ${k})"/>`;
+      }
+      if (f > 0 && f <= NECK_FRETS) {
+        const cx = X(mid(fx(f - 1), fx(f)));
+        svg += `<g pointer-events="none"><circle cx="${cx}" cy="${y}" r="14" fill="var(--dot-fill)"/><text x="${cx}" y="${y + 4.5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--dot-text)">${escapeHtml(dotLabelFor(s, f, fingers, t, AppState.capo))}</text></g>`;
+      }
+    }
+    svg += `</svg>`;
+    return svg;
+  }
+
   function renderNeck() {
+    const wide = neckIsWide();
+    $('neck-modal').classList.toggle('wide', wide);
+    $('neck-grid').classList.toggle('horiz', wide);
+    if (wide) {
+      $('neck-grid').innerHTML = renderNeckHorizontal();
+      $('neck-chord-lbl').textContent = AppState.currentResult ? chordNameWithTags(AppState.currentResult) : (AppState.playedPcs.length ? '?' : '—');
+      $('neck-shape-lbl').textContent = `${shapeCode(AppState.frets)}${AppState.capo ? ' · capo ' + AppState.capo : ''}`;
+      renderPluckRow($('neck-pluck-row'));
+      return;
+    }
     const t = tuningObj(), n = t.midis.length;
     const order = stringOrder();
     const cols = `40px repeat(${n}, minmax(0, 1fr)) 20px`;
@@ -3346,8 +3421,10 @@
   function openNeck(opts) {
     renderNeck();
     openModal('neck-modal', opts);
-    const row = $('neck-grid').children[Math.min(AppState.baseFret, NECK_FRETS)];
-    if (row && AppState.baseFret > 3) row.scrollIntoView({ block: 'center' });
+    if (!neckIsWide()) {
+      const row = $('neck-grid').children[Math.min(AppState.baseFret, NECK_FRETS)];
+      if (row && AppState.baseFret > 3) row.scrollIntoView({ block: 'center' });
+    }
   }
 
   function syncSeg(container, attr, value) {
@@ -3531,14 +3608,14 @@
   }
 
   /** Interface size: on large screens (iMac, TV, monitors) zoom the whole app so it fills the display.
-      Auto sizes for a 1280 × 800 layout; phones, iPads and normal laptops stay at 100%. */
+      Auto sizes for a 1600 × 1000 layout, at most 140%; phones, iPads and normal laptops stay at 100%. */
   function uiScalePref() { try { return localStorage.getItem('chordilisor-ui-scale') || 'auto'; } catch (e) { return 'auto'; } }
   function applyUiScale() {
     const pref = uiScalePref();
     const w = window.innerWidth, h = window.innerHeight;
     let z = 1;
     if (pref === 'auto') {
-      if (w >= 1400 && h >= 780) z = Math.min(w / 1280, h / 800);
+      if (w >= 1700 && h >= 900) z = Math.min(w / 1600, h / 1000, 1.4);
     } else z = parseFloat(pref) || 1;
     // never zoom so far that the layout drops below a phone-sized width
     z = Math.max(1, Math.min(z, w / 380, 3));

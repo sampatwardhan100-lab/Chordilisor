@@ -10,7 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Chordilisor">
-  <title>Chordilisor - Precision Chord Analyser v2.4.0</title>
+  <title>Chordilisor - Precision Chord Analyser v2.4.1</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -85,7 +85,7 @@
     html { -webkit-text-size-adjust: 100%; background: var(--bg); }
     html, body { overscroll-behavior-y: none; overflow-x: hidden; }
     body {
-      margin: 0; min-height: 100dvh; font-family: var(--font-sans); font-size: 16px; line-height: 24px;
+      margin: 0; min-height: var(--app-h, 100dvh); font-family: var(--font-sans); font-size: 16px; line-height: 24px;
       background: var(--bg); color: var(--text-main); -webkit-font-smoothing: antialiased;
       -webkit-user-select: none; user-select: none; transition: background-color var(--dur-base), color var(--dur-base);
     }
@@ -283,7 +283,7 @@
     /* Toast */
     .mc-toast {
       position: fixed; left: 50%; z-index: 80; bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + 80px);
-      transform: translate(-50%, 20px); opacity: 0; pointer-events: none; max-width: min(92vw, 520px);
+      transform: translate(-50%, 20px); opacity: 0; pointer-events: none; max-width: min(calc(var(--app-w, 100vw) * .92), 520px);
       display: flex; align-items: center; gap: var(--space-3); min-height: 48px; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
       border-radius: var(--radius-md); background: var(--toast-bg); color: var(--toast-ink); font-size: 15px; line-height: 20px; font-weight: 500;
       box-shadow: 0 8px 24px rgba(0, 0, 0, .25); transition: opacity var(--dur-base), transform var(--dur-base) var(--ease);
@@ -299,7 +299,7 @@
     .modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: var(--scrim); opacity: 0; transition: opacity var(--dur-base); }
     .modal.open { opacity: 1; }
     .mc-sheet {
-      width: 100%; max-width: 560px; max-height: 92dvh; display: flex; flex-direction: column; overflow: hidden;
+      width: 100%; max-width: 560px; max-height: calc(var(--app-h, 100dvh) * .92); display: flex; flex-direction: column; overflow: hidden;
       background: var(--card-bg); color: var(--text-main); border-radius: var(--radius-lg) var(--radius-lg) 0 0; box-shadow: var(--shadow-sheet);
       padding-bottom: env(safe-area-inset-bottom); transform: translateY(100%); transition: transform var(--dur-screen) var(--ease);
     }
@@ -313,7 +313,7 @@
     .mc-sheet-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--space-5) var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); overscroll-behavior: contain; }
     @media (min-width: 640px) {
       .modal { align-items: center; padding: var(--space-6); }
-      .mc-sheet { border-radius: var(--radius-lg); max-height: 88dvh; transform: translateY(24px) scale(.98); opacity: 0; transition: transform var(--dur-base) var(--ease), opacity var(--dur-base); }
+      .mc-sheet { border-radius: var(--radius-lg); max-height: calc(var(--app-h, 100dvh) * .88); transform: translateY(24px) scale(.98); opacity: 0; transition: transform var(--dur-base) var(--ease), opacity var(--dur-base); }
       .modal.open .mc-sheet { transform: none; opacity: 1; }
     }
 
@@ -333,7 +333,7 @@
     .f-pill .note { font-family: var(--font-serif); font-size: 23px; line-height: 24px; }
     .f-pill.dim .note { opacity: .35; }
 
-    .middle-grid { display: grid; grid-template-columns: 7fr 5fr; gap: 10px; height: clamp(300px, calc(100dvh - var(--chrome)), 520px); }
+    .middle-grid { display: grid; grid-template-columns: 7fr 5fr; gap: 10px; height: clamp(300px, calc(var(--app-h, 100dvh) - var(--chrome)), 520px); }
     .left-col { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; min-height: 0; }
     .diagram-card { flex: 1 1 0; min-height: 0; border-radius: 22px; padding: 4px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
     #main-diagram-container { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
@@ -606,11 +606,11 @@
             </div>
           </section>
 
-          <div class="inputbar">
-            <button id="plus-btn" class="mc-iconbtn" title="More ways to enter notes" aria-label="Input methods"><svg class="mc-ico"><use href="#i-plus"/></svg></button>
-            <input id="chord-input" type="text" placeholder="Type a chord (Am7, D/F#, C E G)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Chord name or note list" />
-            <button id="submit-btn" class="submit-btn" title="Analyse" aria-label="Analyse chord"><svg class="mc-ico mc-ico-sm" style="stroke-width:2.5"><use href="#i-up"/></svg></button>
-          </div>
+          <form class="inputbar" role="search" autocomplete="off" onsubmit="return false" novalidate>
+            <button type="button" id="plus-btn" class="mc-iconbtn" title="More ways to enter notes" aria-label="Input methods"><svg class="mc-ico"><use href="#i-plus"/></svg></button>
+            <input id="chord-input" name="chord-symbol" type="text" placeholder="Type a chord (Am7, D/F#, C E G)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Chord name or note list" data-1p-ignore data-lpignore="true" data-form-type="other" />
+            <button type="button" id="submit-btn" class="submit-btn" title="Analyse" aria-label="Analyse chord"><svg class="mc-ico mc-ico-sm" style="stroke-width:2.5"><use href="#i-up"/></svg></button>
+          </form>
         </div>
 
         <!-- Wide-screen studio panel -->
@@ -737,12 +737,14 @@
               Continue with Google
             </button>
             <div class="or-line">or use email</div>
-            <input id="auth-email" class="mc-input" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="Email" />
-            <input id="auth-password" class="mc-input" type="password" autocomplete="current-password" placeholder="Password (6+ characters)" />
+            <form id="auth-form" style="display:contents" onsubmit="return false" novalidate>
+            <input id="auth-email" name="email" class="mc-input" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Email" />
+            <input id="auth-password" name="password" class="mc-input" type="password" autocomplete="current-password" placeholder="Password (6+ characters)" />
             <div class="btn-row c2">
-              <button id="email-signin-btn" class="mc-btn mc-btn-primary">Sign in</button>
-              <button id="email-signup-btn" class="mc-btn">Create account</button>
+              <button type="button" id="email-signin-btn" class="mc-btn mc-btn-primary">Sign in</button>
+              <button type="button" id="email-signup-btn" class="mc-btn">Create account</button>
             </div>
+            </form>
             <button id="forgot-password-btn" class="mc-btn mc-btn-text" style="align-self:center">Forgot password?</button>
           </div>
           <div id="account-signed-in" class="hidden" style="display:flex;align-items:center;gap:12px">
@@ -830,6 +832,16 @@
         </div>
 
         <div class="mc-section-label"><span>Appearance</span></div>
+        <div class="mc-card" style="margin-bottom:var(--space-3)">
+          <div class="set-stack" style="padding:0">
+            <div class="head"><b>Size on big screens</b><span id="ui-scale-now" class="small muted"></span></div>
+            <select id="ui-scale-select" class="mc-select" aria-label="Interface size">
+              <option value="auto">Auto: fill the screen (recommended)</option>
+              <option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option>
+              <option value="1.75">175%</option><option value="2">200%</option><option value="2.5">250% (TV)</option>
+            </select>
+          </div>
+        </div>
         <div class="mc-card">
           <div id="theme-selector-grid" class="theme-grid">
             <button data-theme-val="auto" class="theme-swatch" style="background:linear-gradient(135deg,#FFFFFF 50%,#0B0D10 50%);color:#2C5A7D"><span style="background:rgba(255,255,255,.9);border-radius:6px;padding:0 6px">Auto</span></button>
@@ -853,7 +865,7 @@
 
         <div class="mc-section-label"><span>About</span></div>
         <div class="mc-card">
-          <div style="display:flex;justify-content:space-between;align-items:center"><b class="serif" style="font-size:18px">Chordilisor</b><span class="chip sm static">v2.4.0</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center"><b class="serif" style="font-size:18px">Chordilisor</b><span class="chip sm static">v2.4.1</span></div>
           <p class="small muted" style="margin-top:6px;font-size:14px;line-height:20px">Precision chord analyser with physically-modelled guitar sounds, playable-voicing search and a CAGED explorer. Built on Mobile Core.</p>
           <p class="small muted" style="margin-top:6px"><span id="about-sync-lbl">Settings saved on this device</span> · <a href="v1/" style="color:var(--accent-ink)">Open previous version (v1.8)</a></p>
           <p class="small muted" style="margin-top:6px">Recorded sounds: MusyngKite and FluidR3 GM soundfonts via the midi-js-soundfonts project (CC BY-SA 3.0 / MIT).</p>
@@ -1053,7 +1065,7 @@
   /* ------------------------------------------------------------------
      1. NOTE NAMES & SPELLING
      ------------------------------------------------------------------ */
-  const APP_VERSION = '2.4.0';
+  const APP_VERSION = '2.4.1';
   const STORAGE_KEY = 'chordilisor.state.v1';
 
   const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -3518,6 +3530,30 @@
     return AppState.theme;
   }
 
+  /** Interface size: on large screens (iMac, TV, monitors) zoom the whole app so it fills the display.
+      Auto sizes for a 1280 × 800 layout; phones, iPads and normal laptops stay at 100%. */
+  function uiScalePref() { try { return localStorage.getItem('chordilisor-ui-scale') || 'auto'; } catch (e) { return 'auto'; } }
+  function applyUiScale() {
+    const pref = uiScalePref();
+    const w = window.innerWidth, h = window.innerHeight;
+    let z = 1;
+    if (pref === 'auto') {
+      if (w >= 1400 && h >= 780) z = Math.min(w / 1280, h / 800);
+    } else z = parseFloat(pref) || 1;
+    // never zoom so far that the layout drops below a phone-sized width
+    z = Math.max(1, Math.min(z, w / 380, 3));
+    z = Math.round(z * 20) / 20;
+    const rs = document.documentElement.style;
+    rs.setProperty('--z', String(z));
+    rs.setProperty('--app-h', (h / z) + 'px');
+    rs.setProperty('--app-w', (w / z) + 'px');
+    document.body.style.zoom = z === 1 ? '' : String(z);
+    const now = $('ui-scale-now');
+    if (now) now.textContent = `Now ${Math.round(z * 100)}%`;
+    const sel = $('ui-scale-select');
+    if (sel && sel.value !== pref) sel.value = pref;
+  }
+
   function applyTheme() {
     document.documentElement.setAttribute('data-theme', resolvedTheme());
     document.querySelectorAll('#theme-selector-grid [data-theme-val]').forEach(b => {
@@ -4618,6 +4654,14 @@
       renderTuningEditor();
     }));
     $('tool-listen').addEventListener('click', () => openListen());
+    $('ui-scale-select').addEventListener('change', e => {
+      try { localStorage.setItem('chordilisor-ui-scale', e.target.value); } catch (err) {}
+      applyUiScale();
+      showToast(`Interface size ${$('ui-scale-now').textContent.replace('Now ', '')}`);
+    });
+    let scaleTimer = 0;
+    window.addEventListener('resize', () => { clearTimeout(scaleTimer); scaleTimer = setTimeout(applyUiScale, 120); });
+    applyUiScale();
     $('listen-toggle-btn').addEventListener('click', () => (Listener.stream ? Listener.stop() : Listener.start()));
     document.querySelectorAll('#listen-mode-seg [data-lm]').forEach(b => b.addEventListener('click', () => setListenMode(b.dataset.lm)));
     $('listen-use-btn').addEventListener('click', () => {
